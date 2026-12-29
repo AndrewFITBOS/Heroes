@@ -25,7 +25,7 @@ nav{display:flex;gap:10px}
 .game::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#15130c00,#15130ce6 70%)}
 .txt{position:absolute;z-index:1;left:calc(var(--s) + 6px);right:calc(var(--s) + 22px);bottom:calc(26px + var(--b));display:grid;gap:8px}
 .game:first-child .txt{left:clamp(16px,2.4vw,36px)}
-.name{font-size:clamp(30px,3.3vw,54px)}
+.txt{container-type:inline-size}.name{font-size:clamp(24px,15.5cqw,54px)}
 .txt span{line-height:1.3}
 .who{color:var(--volt);font-weight:700}
 .last{position:absolute;z-index:1;top:18px;left:calc(var(--s) + 6px);background:var(--volt);color:var(--ink);font-weight:700;padding:6px 12px;border-radius:6px}

@@ -13,7 +13,7 @@ function wall() {
     const img = el('img'); img.src = g.art; img.alt = ''; img.style.objectPosition = g.spot || 'center';
     const t = el('div', 'txt'); t.append(el('div', 'name', g.name), el('span', 'blurb', g.blurb), el('span', 'who', g.players));
     b.append(img, t); if (g.id === last) b.append(el('div', 'last', 'Last played'));
-    b.onclick = () => { location.hash = g.id; }; w.append(b);
+    b.onclick = () => { if (g.out) { store.set(g.id); window.open(g.url, '_blank', 'noopener'); wall(); $('g-' + g.id).focus({ preventScroll: true }); } else location.hash = g.id; }; w.append(b);
   }
   w.append(el('div', 'soon', 'More games soon'));
 }
@@ -22,6 +22,7 @@ function wall() {
 function route() {
   const g = GAMES.find(x => x.id === decodeURIComponent(location.hash.slice(1))) || null;
   if (g === now) return;
+  if (g && g.out) { store.set(g.id); location.replace(g.url); return; }
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (frame) { frame.remove(); frame = null; }
   const was = now; now = g; $('stage').hidden = !g; $('hub').hidden = !!g; document.title = g ? g.name + ' | Voltcade' : 'Voltcade';
