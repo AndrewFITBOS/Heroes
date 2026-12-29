@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voltcade</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="All of Andrew's games in one place: Stormfall, Heroes and Sky Hop.">
+<meta name="theme-color" content="#ffd21f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Voltcade">
+<meta property="og:title" content="Voltcade">
+<meta property="og:description" content="Pick a game and play: Stormfall, Heroes, Sky Hop.">
+<meta property="og:image" content="https://andrewfitbos.github.io/Heroes/voltcade/icon-512.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="hub">
+  <header>
+    <h1>Volt<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M27 0 2 36h14L10 64l28-40H23z"/></svg>cade</h1>
+    <nav>
+      <button id="install" hidden>Get the app</button>
+      <button id="invite" class="solid">Invite friends</button>
+    </nav>
+  </header>
+  <main id="wall"></main>
+</div>
+
+<div id="stage" hidden>
+  <div id="load"><b></b><span>Loading</span></div>
+  <button id="tab" aria-label="Voltcade menu"><svg viewBox="0 0 40 64" aria-hidden="true"><path d="M27 0 2 36h14L10 64l28-40H23z"/></svg><span>Menu</span></button>
+</div>
+
+<dialog id="menu">
+  <h2></h2>
+  <button class="solid" id="mKeep">Keep playing</button>
+  <button id="mFull">Full screen</button>
+  <button id="mInvite">Invite friends to this game</button>
+  <button id="mHome">All games</button>
+  <p>Going to all games ends the match you are in.</p>
+</dialog>
+
+<dialog id="share">
+  <h2>Scan to play</h2>
+  <div id="qr"></div>
+  <p id="sWhat"></p>
+  <button class="solid" id="sSend">Send the link</button>
+  <button id="sClose">Close</button>
+</dialog>
+
+<dialog id="how">
+  <h2>Get the app</h2>
+  <p id="hText"></p>
+  <button class="solid" id="hClose">Got it</button>
+</dialog>
+
+<script src="qrcode.js"></script>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
