@@ -12,3 +12,7 @@ Skins, prices, guns and missions are in `js/defs.js`. Uses three.js and PeerJS (
 `voltcade/` is the app that holds all the games: https://andrewfitbos.github.io/Heroes/voltcade/
 
 To add a game, follow the note at the top of `voltcade/games.js`.
+
+## Creed
+
+`creed/` is the open-world war game: https://andrewfitbos.github.io/Heroes/creed/

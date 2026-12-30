@@ -1,0 +1,9 @@
+# CREED
+
+A 3D open-world war game that runs in the browser. Stage 1: the lobby, one countryside map, horse riding, five guns, soldiers on both sides, Open Country and mission 1 of 35.
+
+- Skins, guns, prices and missions: `js/defs.js`
+- Mission 1 and how soldiers think: `js/game.js`
+- The map: `js/land.js` and `js/world.js`
+
+Ground, rock, bark and sky photos are from Poly Haven and ambientCG (CC0). Uses three.js (MIT). Fonts: Grenze Gotisch and Alegreya Sans (OFL).

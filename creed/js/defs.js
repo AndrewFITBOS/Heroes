@@ -1,0 +1,34 @@
+// Everything you can tune: skins, prices, guns, horses, missions
+export const CUR='Creed Coins';
+export const TIERS=[['Common','#a9b0a4'],['Rare','#5f97c9'],['Epic','#a77bd0'],['Legendary','#d9a441']];
+const G=['#4a4a2b','#6d6239','#2c3120','#8b7c55'];
+/* base: kn = Creed soldier, cp = Creed captain, rv = Rival soldier. camo has four colours: main, second, dark, light */
+export const SKINS=[
+ {id:'levy',name:'Greywatch Rifleman',role:'Creed infantry',base:'kn',price:0,tier:0,camo:G},
+ {id:'ranger',name:'Forest Ranger',role:'Creed scout',base:'kn',price:500,lv:2,tier:0,camo:['#33401f','#4d5a2b','#1d2614','#6a6c3e'],cloth:'#8fae86'},
+ {id:'fen',name:'Fen Walker',role:'Creed scout',base:'kn',price:900,lv:3,tier:1,camo:['#5a553f','#77704f','#3a392b','#9a916c'],cloth:'#c9b48c'},
+ {id:'winter',name:'Winter Guard',role:'Creed infantry',base:'kn',price:1500,lv:5,tier:1,camo:['#b9bcbb','#d9dbd9','#7d8384','#efefed'],cloth:'#cfd6de',steel:'#e8eef2'},
+ {id:'captain',name:'Captain Rowan',role:'Creed commander',base:'cp',price:2600,lv:6,tier:2,camo:['#3c4048','#50555e','#25282e','#6b7078']},
+ {id:'night',name:'Night Company',role:'Creed special forces',base:'kn',price:3200,lv:8,tier:2,camo:['#1b1d20','#26292d','#101113','#33373c'],cloth:'#4d5157'},
+ {id:'warden',name:'High Warden',role:'Creed commander',base:'cp',price:5200,lv:11,tier:3,camo:['#2a2320','#3a302a','#171312','#574a3e'],steel:'#ffd98a',cloth:'#a08050'},
+ {id:'raider',name:'Blackmoor Raider',role:'Captured armor',base:'rv',price:4200,lv:10,tier:2,camo:['#2b2827','#3a3533','#181616','#4d4643']},
+ {id:'iron',name:'Iron Vanguard',role:'Captured armor',base:'rv',price:7000,lv:14,tier:3,camo:['#1d2430','#2a3445','#12161d','#3d4a5f'],cloth:'#6f8fc4',steel:'#dfe8ff'},
+ {id:'foe',name:'Blackmoor Raider',hidden:1,base:'rv',price:0,tier:0,camo:['#2b2827','#3a3533','#181616','#4d4643']},
+ {id:'foe2',name:'Blackmoor Marksman',hidden:1,base:'rv',price:0,tier:0,camo:['#4a4132','#5e5340','#2c261d','#786a50'],cloth:'#b89a7a'},
+ {id:'boss',name:'Raid Captain',hidden:1,base:'rv',price:0,tier:0,camo:['#241012','#361518','#140a0b','#4a1d1f'],steel:'#ffcf7a',cloth:'#ff9a8a'}];
+export const CAMOS=[{id:'std',name:'Service finish',c:'#ffffff',price:0},{id:'moss',name:'Moss',c:'#86a067',price:300},{id:'sand',name:'Drybrush',c:'#e8c98f',price:450},{id:'oak',name:'Oak and iron',c:'#b98258',price:700,lv:3},{id:'frost',name:'Frost',c:'#dfeaf5',price:900,lv:4},{id:'blood',name:'Oxblood',c:'#b0453c',price:1300,lv:6},{id:'gold',name:'Crown gold',c:'#ffc04a',price:3500,lv:12}];
+export const HORSES=[{id:'bay',name:'Bramble',role:'Bay',price:0,coat:'#ffffff'},{id:'chest',name:'Copper',role:'Chestnut',price:600,coat:'#ffc79a',hair:'#ff9a5a'},{id:'dark',name:'Midnight',role:'Dark bay',price:900,lv:3,mono:1,coat:'#3a3230'},{id:'grey',name:'Ash',role:'Dapple grey',price:1600,lv:6,mono:1,coat:'#c3cad2',hair:'#cfd6e0'}];
+export const xpFor=l=>250+l*150;
+/* dmg per bullet, shots per second, magazine, reload seconds, spread from the hip and aiming (radians), kick, range in metres */
+export const GUNS={
+ rifle:{name:'Warden AR',cls:'Assault rifle',dmg:27,rate:9,mag:30,res:150,rl:2.1,spr:.030,ads:.0045,rec:.0085,rng:170,auto:1,zoom:1.55,price:0,slot:1},
+ shotgun:{name:'Gatebreaker',cls:'Shotgun',dmg:14,pel:9,rate:1.5,mag:7,res:35,rl:2.8,spr:.055,ads:.036,rec:.040,rng:38,zoom:1.3,price:450,lv:2,slot:1},
+ sniper:{name:'Longwatch',cls:'Sniper rifle',dmg:115,rate:.85,mag:5,res:30,rl:2.9,spr:.060,ads:.0004,rec:.050,rng:420,zoom:4.6,scope:1,price:900,lv:3,slot:1},
+ mg:{name:'Bulwark',cls:'Machine gun',dmg:24,rate:12,mag:90,res:270,rl:4.4,spr:.045,ads:.010,rec:.0100,rng:180,auto:1,zoom:1.4,slow:1,price:1400,lv:5,slot:1},
+ pistol:{name:'Sidearm',cls:'Pistol',dmg:26,rate:5.5,mag:14,res:70,rl:1.4,spr:.024,ads:.008,rec:.016,rng:75,zoom:1.35,price:0,slot:2}};
+export const DIFF=[['Recruit',.6,.75,1],['Soldier',1,1,1.35],['Veteran',1.45,1.2,1.8]]; /* name, enemy damage, enemy health, reward */
+export const DAILY=[{id:'elim',n:12,text:'Defeat 12 raiders',pay:60},{id:'ride',n:2500,text:'Ride 2,500 metres',pay:50},{id:'head',n:5,text:'Land 5 headshots',pay:70},{id:'mission',n:1,text:'Finish a mission',pay:80},{id:'saddle',n:3,text:'Defeat 3 raiders from the saddle',pay:90},{id:'nade',n:2,text:'Defeat 2 raiders with grenades',pay:70}];
+/* The campaign. ready:1 means it is built and playable. The rest are the plan and are marked that way in the game */
+export const MISSIONS=[
+ {id:'m1',ready:1,name:'Dawn at Greywatch',place:'Greywatch Camp',time:'dawn',pay:250,xp:420,blurb:'The river post has gone quiet. Ride to the beacon, then hold the camp when Blackmoor comes over the bridge.'},
+ ...[['Voices in the Mill','Old Mill','Rescue three captured soldiers'],['The Quiet Road','Forest road','Slip past patrols and steal the raiders’ orders'],['Harvest of Smoke','Hollow Farm','Defend the farm and its people'],['Black Powder','Raider Fort','Blow up the supply dump'],['The Alder Bridge','Stone bridge','Hold the bridge against three waves'],['Rowan’s Oath','Aldermere','Protect Captain Rowan as he rides for help'],['Eyes on the Ridge','North ridge','Take out the marksmen'],['Bell Tower','Aldermere','Retake the village house by house'],['Cavalry Morning','East meadows','Lead a mounted charge'],['The Prisoner Wagon','Forest road','Stop a wagon at full gallop'],['Under the Rain','Lake shore','Cross the lake by night in a storm'],['Iron on the Hill','Hill guns','Silence the enemy guns'],['The King’s Letter','Castle Creed','Carry a letter through enemy ground'],['Siege Engines','Castle Creed','Break the siege towers'],['The Long Wall','Castle Creed','Defend the outer wall'],['Winter Stores','North valley','Burn the enemy’s food supply'],['Brothers in Mist','Fog marsh','Find the lost patrol'],['The Double Agent','Aldermere','Unmask a spy'],['Raven Down','Raven Beacon','Take back the beacon'],['Fort Without Sleep','Raider Fort','Capture the fort'],['The Overseer','Mine road','Eliminate the enemy king’s overseer'],['Stone Teeth','Mountain pass','Climb the pass under fire'],['Two Banners','East meadows','Win over a rival lord'],['The Broken Gate','Blackmoor outworks','Open the first gate'],['River of Lanterns','River Alder','Raid by boat at night'],['Commander’s Price','Blackmoor road','Capture an enemy commander'],['Ashes of Aldermere','Aldermere','Save who you can'],['The Last Horse Post','South road','Outrun the hunters'],['Thunder Hill','Hill guns','Turn their guns on them'],['A Seat of Knives','Blackmoor village','End the war council'],['Below the Keep','Blackmoor Keep','Enter through the old tunnels'],['The Red Gate','Blackmoor Keep','Storm the gatehouse'],['Crown of Blackmoor','Blackmoor Keep','Take the keep'],['The Night Before','Greywatch Camp','Prepare the army']].map((m,i)=>({id:'m'+(i+2),name:m[0],place:m[1],blurb:m[2]}))];

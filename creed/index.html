@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CREED</title>
+<meta name="description" content="CREED: a 3D open-world war game. Ride through a medieval countryside, fight with modern weapons and defend the Kingdom of Creed.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0d1420">
+<link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+</head><body>
+<canvas id="gl"></canvas>
+<div id="load"><h1>Creed</h1><div class="bar"><i id="lbar"></i></div><p id="ltext">Starting up</p></div>
+<main id="lobby" class="hide">
+  <nav id="nav"></nav>
+  <div id="who"></div>
+  <aside id="daily"></aside>
+  <div id="go"><button id="mode"><b id="mname"></b><span id="msub"></span><em>Change</em></button><button id="play">Play</button></div>
+  <section id="page" class="hide"><header><h2 id="ptitle"></h2><button class="b alt" data-page="play">Back</button></header><div id="pbody"></div></section>
+</main>
+<div id="hud" class="hide">
+  <canvas id="mini" width="220" height="220"></canvas>
+  <div id="compass"><div id="cstrip"></div></div>
+  <div id="obj"><b></b><span></span></div>
+  <div id="title"><b></b><span></span></div>
+  <div id="feed"></div><div id="sub"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u></div><div id="hm"><i></i><i></i><i></i><i></i></div><div id="scope" class="hide"></div>
+  <div id="marks"></div><div id="dirs"></div><div id="vig"></div>
+  <div id="prompt" class="hide"><kbd>E</kbd><span></span><i></i></div><div id="hint"></div>
+  <div id="vit"><div id="lives"></div><div class="hb"><i></i></div><div id="items"></div></div>
+  <div id="gunbox"><div id="slots"></div><div id="ammo"></div></div>
+  <div id="boss" class="hide"><b></b><div><i></i></div></div>
+  <div id="touch" class="hide"><div id="stick"><i></i></div><button data-t="fire">Fire</button><button data-t="ads">Aim</button><button data-t="jump">Jump</button><button data-t="crouch">Duck</button><button data-t="reload">Load</button><button data-t="use">Use</button><button data-t="heal">Heal</button><button data-t="nade">Nade</button><button data-t="swap">Swap</button><button data-t="horse">Horse</button><button data-t="map">Map</button><button data-t="menu">Menu</button></div>
+</div>
+<div id="bars" class="hide"><button id="skip">Skip</button></div>
+<div id="bigmap" class="hide"><div><canvas id="mapc" width="1000" height="1000"></canvas></div></div>
+<div id="pause" class="hide"><div class="card"><h2>Paused</h2><div id="keys"></div><div class="row"><button class="b" id="resume">Resume</button><button class="b alt" id="pset">Graphics</button><button class="b alt" id="quit">Leave</button></div></div></div>
+<div id="end" class="hide"><div class="card"><h2 id="etitle"></h2><p id="esub"></p><div id="estats"></div><button class="b" id="again">Back to lobby</button></div></div>
+<dialog id="buy" aria-label="Buy"></dialog>
+<div id="toasts"></div>
+<script type="module" src="js/main.js"></script>
+</body></html>

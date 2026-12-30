@@ -12,5 +12,6 @@
 window.GAMES = [
   { id: 'stormfall', name: 'Stormfall', blurb: 'Drop in, outlast everyone, stay out of the storm.', players: 'Solo or with friends', url: '/StormFall/', art: 'art/stormfall.jpg', spot: '50% 50%' },
   { id: 'heroes', name: 'Heroes', blurb: 'One neon island. Fight to be last, or run the missions.', players: 'Solo or with friends', url: '../', art: 'art/heroes.jpg', spot: '38% 50%' },
-  { id: 'skyhop', name: 'Sky Hop', blurb: 'Jump island to island. Do not touch the lava.', players: 'Solo', url: 'skyhop/', art: 'art/skyhop.jpg', spot: '50% 50%' }
+  { id: 'skyhop', name: 'Sky Hop', blurb: 'Jump island to island. Do not touch the lava.', players: 'Solo', url: 'skyhop/', art: 'art/skyhop.jpg', spot: '50% 50%' },
+  { id: 'creed', name: 'Creed', blurb: 'Ride out, hold the camp, defend the kingdom.', players: 'Solo', url: '../creed/', art: 'art/creed.jpg', spot: '34% 50%' }
 ];
