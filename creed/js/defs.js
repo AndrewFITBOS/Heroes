@@ -26,7 +26,7 @@ export const GUNS={
  sniper:{name:'Longwatch',cls:'Sniper rifle',dmg:115,rate:.85,mag:5,res:30,rl:2.9,spr:.060,ads:.0004,rec:.050,rng:420,zoom:4.6,scope:1,price:900,lv:3,slot:1},
  mg:{name:'Bulwark',cls:'Machine gun',dmg:24,rate:12,mag:90,res:270,rl:4.4,spr:.045,ads:.010,rec:.0100,rng:180,auto:1,zoom:1.4,slow:1,price:1400,lv:5,slot:1},
  pistol:{name:'Sidearm',cls:'Pistol',dmg:26,rate:5.5,mag:14,res:70,rl:1.4,spr:.024,ads:.008,rec:.016,rng:75,zoom:1.35,price:0,slot:2}};
-export const DIFF=[['Recruit',.6,.75,1],['Soldier',1,1,1.35],['Veteran',1.45,1.2,1.8]]; /* name, enemy damage, enemy health, reward */
+export const DIFF=[['Recruit',.3,.6,1],['Soldier',.55,.8,1.35],['Veteran',1.1,1.05,1.8]]; /* name, enemy damage, enemy health, reward */
 export const DAILY=[{id:'elim',n:12,text:'Defeat 12 raiders',pay:60},{id:'ride',n:2500,text:'Ride 2,500 metres',pay:50},{id:'head',n:5,text:'Land 5 headshots',pay:70},{id:'mission',n:1,text:'Finish a mission',pay:80},{id:'saddle',n:3,text:'Defeat 3 raiders from the saddle',pay:90},{id:'nade',n:2,text:'Defeat 2 raiders with grenades',pay:70}];
 /* The campaign. ready:1 means it is built and playable. The rest are the plan and are marked that way in the game */
 export const MISSIONS=[
