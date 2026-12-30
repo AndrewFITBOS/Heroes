@@ -16,3 +16,7 @@ To add a game, follow the note at the top of `voltcade/games.js`.
 ## Creed
 
 `creed/` is the open-world war game: https://andrewfitbos.github.io/Heroes/creed/
+
+## Download
+
+All the games in one file: https://andrewfitbos.github.io/Heroes/download/Voltcade.zip
