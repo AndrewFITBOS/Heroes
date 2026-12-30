@@ -13,6 +13,10 @@ Skins, prices, guns and missions are in `js/defs.js`. Uses three.js and PeerJS (
 
 To add a game, follow the note at the top of `voltcade/games.js`.
 
+## Mat Wars
+
+`matwars/` is the wrestling game: https://andrewfitbos.github.io/Heroes/matwars/
+
 ## Creed
 
 `creed/` is the open-world war game: https://andrewfitbos.github.io/Heroes/creed/

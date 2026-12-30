@@ -1,5 +1,5 @@
 /* Always tries the newest version first; the saved copy is only for when there is no internet. */
-const CACHE = 'voltcade-v4', SHELL = ['./', 'style.css', 'app.js', 'games.js', 'qrcode.js', 'fonts/bungee.woff2', 'fonts/outfit.woff2', 'icon-192.png'];
+const CACHE = 'voltcade-v5', SHELL = ['./', 'style.css', 'app.js', 'games.js', 'qrcode.js', 'fonts/bungee.woff2', 'fonts/outfit.woff2', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('voltcade-') && n !== CACHE).map(n => caches.delete(n)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
