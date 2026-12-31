@@ -2,7 +2,7 @@
 import {audio,VOL} from './fx.js';
 let J=null,B=null,A=null,out=null,cur=null,q=[],free=0,want=null,last={},cache=new Map(),run_=0,busy=false,stop=0;const NB={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,rnd=a=>a[Math.random()*a.length|0];
-export async function loadVoice(){if(J)return;try{if(window.__V){B=b64(window.__VB);J=window.__V;return;}const [j,b]=await Promise.all([fetch('data/voice2.json').then(r=>r.json()),fetch('data/voice2.bin').then(r=>r.arrayBuffer())]);J=j;B=b;}catch(e){}}
+export async function loadVoice(){if(J)return;try{if(window.__V){B=b64(window.__VB);J=window.__V;return;}const [j,b]=await Promise.all([fetch('data/voice2.json?v=3').then(r=>r.json()),fetch('data/voice2.bin?v=3').then(r=>r.arrayBuffer())]);J=j;B=b;}catch(e){}}
 export const nicks=()=>J?J.nick:[];
 /** which recorded name fits this wrestler, if any */
 export function nameOf(w){if(!J||!w)return null;if(w.call&&J.N[w.call])return w.call;const p=String(w.n||'').split(' '),t=s=>{s=s.toLowerCase();return Object.keys(J.N).find(k=>k.toLowerCase()===s);};return(p.length>1&&t(p[p.length-1]))||t(p[0])||null;}
@@ -12,7 +12,7 @@ function clip(r,n){const k=(n||'')+r[0];if(cache.has(k))return cache.get(k);cons
 /* never the same line again until most of the others have been used */
 const pick=(id,L)=>{const u=last[id]=last[id]||[];const f=L.map((_,i)=>i).filter(i=>!u.includes(i)),i=rnd(f.length?f:L.map((_,i)=>i));u.push(i);while(u.length>Math.max(1,Math.floor(L.length*.75)))u.shift();return L[i];};
 function setup(){A=audio();if(!A||!J||!VOL.voice)return false;if(!out){out=A.createGain();out.connect(A.destination);}out.gain.value=Math.min(1,VOL.sfx*1.25);return true;}
-const NC={dbl:'shot',sgl:'shot',thr:'shot',td:'td',bigtd:'td',sprawl:'def',counter:'def'};
+const NC={ank:'shot',hic:'shot',dbl:'shot',sgl:'shot',thr:'shot',td:'td',bigtd:'td',sprawl:'def',counter:'def'};
 function line(who,k,w){const n=w&&nameOf(w);if(who==='P'&&n&&NB[n]&&NC[k]&&Math.random()<.45)return{r:J.N[n][NC[k]],n};return J[who][k]?{r:pick(who+k,J[who][k])}:null;}
 const wins=w=>{const n=w&&nameOf(w);return n&&NB[n]?{r:J.N[n].win,n}:null;};
 /** something happened. who: P caller, C analyst. pri 3 cuts in on anything, 2 breaks off small talk, 1 only if it can wait. then: what the analyst adds */
