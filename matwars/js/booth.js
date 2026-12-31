@@ -1,19 +1,32 @@
-// The commentary booth: a play-by-play caller and an analyst, from recorded lines
+// The commentary booth: two announcers who keep talking to each other, and break off when something happens
 import {audio,VOL} from './fx.js';
-let J=null,B=null,A=null,out=null,cur=null,free=0,want=null,last={},cache=new Map(),col=null,said=0;
-export async function loadVoice(){if(J)return;try{if(window.__V){J=window.__V;B=Uint8Array.from(atob(window.__VB),c=>c.charCodeAt(0)).buffer;return;}const [j,b]=await Promise.all([fetch('data/voice.json').then(r=>r.json()),fetch('data/voice.bin').then(r=>r.arrayBuffer())]);J=j;B=b;}catch(e){}}
+let J=null,B=null,A=null,out=null,cur=null,q=[],free=0,want=null,last={},cache=new Map(),run_=0,busy=false,stop=0;const NB={};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,rnd=a=>a[Math.random()*a.length|0];
+export async function loadVoice(){if(J)return;try{if(window.__V){B=b64(window.__VB);J=window.__V;return;}const [j,b]=await Promise.all([fetch('data/voice2.json').then(r=>r.json()),fetch('data/voice2.bin').then(r=>r.arrayBuffer())]);J=j;B=b;}catch(e){}}
 export const nicks=()=>J?J.nick:[];
 /** which recorded name fits this wrestler, if any */
 export function nameOf(w){if(!J||!w)return null;if(w.call&&J.N[w.call])return w.call;const p=String(w.n||'').split(' '),t=s=>{s=s.toLowerCase();return Object.keys(J.N).find(k=>k.toLowerCase()===s);};return(p.length>1&&t(p[p.length-1]))||t(p[0])||null;}
-async function clip(r){const k=r[0];if(cache.has(k))return cache.get(k);const p=A.decodeAudioData(B.slice(r[0],r[0]+r[1]));cache.set(k,p);if(cache.size>90)cache.delete(cache.keys().next().value);return p;}
-const choose=(L,k,ok)=>{let c=L.map((_,i)=>i).filter(i=>ok(L[i]));if(!c.length)c=L.map((_,i)=>i);const u=last[k]=last[k]||[];const f=c.filter(i=>!u.includes(i));const i=(f.length?f:c)[Math.random()*(f.length?f.length:c.length)|0];u.push(i);if(u.length>Math.max(1,L.length*.6|0))u.shift();return L[i];};
+/** fetch the recordings that say these wrestlers' names */
+export async function names(ws){await loadVoice();if(!J)return;for(const w of ws){const n=nameOf(w);if(!n||NB[n])continue;try{NB[n]=window.__VN?b64(window.__VN[n]):await fetch('data/names/'+n.replace(/ /g,'-')+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();});}catch(e){}}}
+function clip(r,n){const k=(n||'')+r[0];if(cache.has(k))return cache.get(k);const p=A.decodeAudioData((n?NB[n]:B).slice(r[0],r[0]+r[1]));cache.set(k,p);p.catch(()=>cache.delete(k));if(cache.size>60)cache.delete(cache.keys().next().value);return p;}
+/* never the same line again until most of the others have been used */
+const pick=(id,L)=>{const u=last[id]=last[id]||[];const f=L.map((_,i)=>i).filter(i=>!u.includes(i)),i=rnd(f.length?f:L.map((_,i)=>i));u.push(i);while(u.length>Math.max(1,Math.floor(L.length*.75)))u.shift();return L[i];};
 function setup(){A=audio();if(!A||!J||!VOL.voice)return false;if(!out){out=A.createGain();out.connect(A.destination);}out.gain.value=Math.min(1,VOL.sfx*1.25);return true;}
-/** say something. who: P caller, C analyst. pri: 3 cuts in on anything, 2 waits its turn briefly, 1 only when it is quiet */
-export function say(who,k,pri=2,w=null,then=null){if(!setup()||!J[who][k])return;const t=A.currentTime,job={who,k,pri,w,then,at:t};if(t<free-.05){if(pri>=3&&cur&&cur.pri<=pri||cur&&cur.who==='C'&&pri>=2)hush(.05);else{if(pri>=2)want=job;return;}}run(job);}
-export function hush(f=.12){want=null;col=null;if(cur&&A){for(const s of cur.s){try{s.g.gain.setTargetAtTime(0,A.currentTime,f/3);s.n.stop(A.currentTime+f);}catch(e){}}}cur=null;free=0;said++;}
-async function run(job){const id=++said,nm=job.w?nameOf(job.w):null,L=J[job.who][job.k],q=choose(L,job.who+job.k,r=>nm||!r[0]);const parts=[];if(q[0]&&nm)parts.push(J.N[nm]);parts.push([q[1],q[2]]);cur={pri:job.pri,who:job.who,s:[]};free=A.currentTime+1;
-  let bufs;try{bufs=await Promise.all(parts.map(clip));}catch(e){free=0;return;}if(id!==said)return;let t=A.currentTime+.02;for(const b of bufs){const n=A.createBufferSource(),g=A.createGain();n.buffer=b;n.connect(g).connect(out);n.start(t);cur.s.push({n,g});t+=b.duration-(b!==bufs[bufs.length-1]?.05:0);}free=t;if(job.then)col={...job.then,at:t+.12};}
-/** every frame: play whatever was waiting its turn */
-export function booth(){if(!A||!J)return;const t=A.currentTime;if(t<free)return;if(want){const j=want;want=null;if(t-j.at<1.5){run(j);return;}}if(col&&t>col.at){const c=col;col=null;if(t-c.at<1)run({who:'C',k:c.k,pri:1,w:null,at:t});}}
-export const quiet=()=>A&&J?A.currentTime-free:0;
-export const talking=()=>A&&A.currentTime<free;
+const NC={dbl:'shot',sgl:'shot',thr:'shot',td:'td',bigtd:'td',sprawl:'def',counter:'def'};
+function line(who,k,w){const n=w&&nameOf(w);if(who==='P'&&n&&NB[n]&&NC[k]&&Math.random()<.45)return{r:J.N[n][NC[k]],n};return J[who][k]?{r:pick(who+k,J[who][k])}:null;}
+const wins=w=>{const n=w&&nameOf(w);return n&&NB[n]?{r:J.N[n].win,n}:null;};
+/** something happened. who: P caller, C analyst. pri 3 cuts in on anything, 2 breaks off small talk, 1 only if it can wait. then: what the analyst adds */
+export function say(who,k,pri=2,w=null,then=null){if(!setup()||!J[who][k])return;const t=A.currentTime,l=line(who,k,w);if(!l)return;const job={...l,who,pri,at:t},tail=[];if(then&&then.win){const x=wins(w);if(x)tail.push({...x,who:'P',pri:3,at:t});}if(then&&J.C[then.k])tail.push({r:pick('C'+then.k,J.C[then.k]),who:'C',pri:1,at:t});
+  const on=cur&&t<cur.end;if(!on||!cur||cur.pri<pri&&pri>1||pri>=3){cut(pri>=3?.3:.6);q=[job,...tail];next();}else if(pri>=2)want={job,tail,at:t};}
+/* the nearest gap between words, so nobody is chopped off in the middle of one */
+function gap(b,at,max){const d=b.getChannelData(0),n=b.sampleRate*.02|0;let best=9,p=at+.05;for(let i=Math.max(0,(at+.03)*b.sampleRate|0);i<(at+max)*b.sampleRate&&i+n<d.length;i+=n>>1){let s=0;for(let j=0;j<n;j+=2)s+=d[i+j]*d[i+j];s=Math.sqrt(s*2/n);if(s<best-.004){best=s;p=(i+n/2)/b.sampleRate;}if(s<.008)break;}return Math.max(at+.02,p);}
+function cut(max){run_++;busy=false;q=[];want=null;if(!cur)return;const t=A.currentTime;if(t>=cur.end){cur=null;return;}if(t<cur.t){try{cur.s.stop();}catch(e){}free=t;cur=null;return;}const e=cur.t+gap(cur.b,t-cur.t,max);cur.g.gain.setValueAtTime(1,Math.max(t,e-.03));cur.g.gain.linearRampToValueAtTime(0,e+.02);try{cur.s.stop(e+.05);}catch(x){}free=e;cur=null;}
+export function hush(){if(A){cut(.05);if(free>A.currentTime+.05)free=A.currentTime;}q=[];want=null;}
+async function next(){if(busy||!q.length)return;busy=true;const id=run_,j=q.shift();let b;try{b=await clip(j.r,j.n);}catch(e){if(id===run_)busy=false;return;}if(id!==run_)return;busy=false;const prev=cur;const t=Math.max(A.currentTime+.01,free+(j.pri>=2?.03:prev&&prev.who===j.who?.16:.09));const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.connect(g).connect(out);s.start(t);cur={...j,s,g,b,t,end:t+b.duration};free=cur.end;if(q.length)clip(q[0].r,q[0].n).catch(()=>{});}
+/** every frame. mood: which kinds of small talk fit right now (null for none). ws: who is on the mat */
+export function booth(mood,ws){if(!A||!J||!VOL.voice)return;const t=A.currentTime;if(busy||t<free-.25)return;if(cur&&t<cur.t)return;
+  if(want){const w=want;want=null;if(t-w.at<1.3){q=[w.job,...w.tail];next();return;}}
+  if(!q.length&&mood){const ok=ws.filter(w=>{const n=nameOf(w);return n&&NB[n];});if(ok.length&&Math.random()<.16){const n=nameOf(rnd(ok));if(last.tk!==n){last.tk=n;q=[{r:J.N[n].talk,n,who:'P',pri:0},{r:pick('Cagree',J.C.agree),who:'C',pri:0}];}}
+    if(!q.length){const m=mood.filter(k=>k==='f'||k==='m'||t-(last['@'+k]||-99)>(k==='g'?14:50)),k=rnd(m.length?m:['g']);last['@'+k]=t;q=pick('B'+k,J.B[k]).map(x=>({r:x.slice(1),who:x[0]?'C':'P',pri:0}));}}
+  next();}
+export const talking=()=>A&&cur&&A.currentTime<free;
