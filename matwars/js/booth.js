@@ -2,7 +2,7 @@
 import {audio,VOL} from './fx.js';
 let J=null,B=null,A=null,out=null,cur=null,q=[],free=0,want=null,last={},cache=new Map(),run_=0,busy=false,stop=0;const NB={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,rnd=a=>a[Math.random()*a.length|0];
-export async function loadVoice(){if(J)return;try{if(window.__V){B=b64(window.__VB);J=window.__V;return;}const [j,b]=await Promise.all([fetch('data/voice2.json?v=3').then(r=>r.json()),fetch('data/voice2.bin?v=3').then(r=>r.arrayBuffer())]);J=j;B=b;}catch(e){}}
+export async function loadVoice(){if(J)return;try{if(window.__V){B=b64(window.__VB);J=window.__V;return;}const [j,b]=await Promise.all([fetch('data/voice2.json?v=4').then(r=>r.json()),fetch('data/voice2.bin?v=4').then(r=>r.arrayBuffer())]);J=j;B=b;}catch(e){}}
 export const nicks=()=>J?J.nick:[];
 /** which recorded name fits this wrestler, if any */
 export function nameOf(w){if(!J||!w)return null;if(w.call&&J.N[w.call])return w.call;const p=String(w.n||'').split(' '),t=s=>{s=s.toLowerCase();return Object.keys(J.N).find(k=>k.toLowerCase()===s);};return(p.length>1&&t(p[p.length-1]))||t(p[0])||null;}

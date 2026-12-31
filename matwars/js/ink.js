@@ -44,7 +44,7 @@ export const AREAS=[{n:'Left arm'},{n:'Right arm'},
  {n:'Left leg',all:'whole leg',s:[['Thigh',0,.598,.080],['Knee',0,.498,.075],['Shin',0,.375,.10],['Calf',3.14,.355,.105],['Above the sock',0,.268,.060]]}];
 AREAS.push({...AREAS[5],n:'Right leg'});AREAS[0].all=AREAS[1].all='whole arm';
 /** which way to turn the wrestler so a spot can be seen */
-export const facing=(a,s)=>a<2?(a?1.05:-1.05):a===4?Math.PI:a===3?0:a===2?-AREAS[2].s[s][1]:Math.abs(AREAS[a].s[s][1])>2?(a===5?-2.6:2.6):(a===5?-.35:.35);
+export const facing=(a,s)=>a<2&&s===5?(a?1.62:-1.62):a<2?(a?1.05:-1.05):a===4?Math.PI:a===3?0:a===2?-AREAS[2].s[s][1]:Math.abs(AREAS[a].s[s][1])>2?(a===5?-2.6:2.6):(a===5?-.35:.35);
 const small=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 export function bodyTex(list,name){const Z=small()?.5:1,c=document.createElement('canvas');c.width=c.height=2048*Z;const x=c.getContext('2d');x.scale(Z,Z);
   const part=(a,ox,oy,w,h,ppx,ppy,top,at)=>{const L=list.filter(t=>t[1]===a);if(!L.length)return;x.save();x.beginPath();x.rect(ox,oy,w,h);x.clip();x.translate(ox,oy);
@@ -52,9 +52,11 @@ export function bodyTex(list,name){const Z=small()?.5:1,c=document.createElement
     for(const t of L){const q=INK[t[0]];if(q.k==='sleeve')continue;const S=AREAS[a].s[t[2]],y=(top-S[2])*ppy;if(q.k==='band'){const n=w/W,sy=a===2?1.05:a>4?.75:1.25;x.save();x.translate(0,y);for(let k=0;k<n;k++){x.save();x.beginPath();x.rect(k*W,-h,W,2*h);x.clip();x.translate(k*W,0);x.scale(1,sy);art(x,t[0]);x.restore();}x.restore();continue;}
       const wrap=a===2||a>4,cx=at(S[1],a),k=S[3]/(q.k==='name'?(a<5?222:300):q.tall?290:220);for(const o of wrap?[-w,0,w]:[0]){x.save();x.translate(cx+o,y);x.scale(ppx(S[2])*k,ppy*k);if(q.k==='name'&&a<5)x.rotate(Math.PI/2);art(x,t[0],name||'WRESTLER');x.restore();}}
     x.restore();};
+  /* back of each hand: a strip under the leg picture, where the shoe hides the leg */
+  for(const a of [0,1]){const L=list.filter(t=>t[1]===a&&t[2]===5&&INK[t[0]].k!=='sleeve');if(!L.length)continue;x.save();x.beginPath();x.rect(a*512,1894,512,154);x.clip();x.translate(a*512+256,1971);for(const t of L){const q=INK[t[0]],k=.058/(q.k==='name'?300:q.tall?290:220);x.save();if(q.k==='band'){x.scale(1,.55);x.translate(-256,0);art(x,t[0]);}else{x.scale(5565*k,1750*k);if(q.k==='name')x.rotate(Math.PI/2);art(x,t[0],name||'WRESTLER');}x.restore();}x.restore();}
   const tp=()=>1024/.52,rd=(a)=>(a+Math.PI)/(2*Math.PI);
   part(3,0,0,1024,1024,tp,1024/.59,1.49,v=>512+v*1024/.52);part(4,1024,0,1024,1024,tp,1024/.59,1.49,v=>512-v*1024/.52*-1);
-  for(const a of [5,6])part(a,a===5?0:512,1024,512,1024,y=>512/(2*Math.PI*(y>.6?.088:y>.45?.066:y>.25?.060:.045)),1024/.82,.92,v=>rd(v)*512);
+  for(const a of [5,6])part(a,a===5?0:512,1024,512,868,y=>512/(2*Math.PI*(y>.6?.088:y>.45?.066:y>.25?.060:.045)),1024/.82,.92,v=>rd(v)*512);
   part(2,1024,1024,1024,1024,y=>1024/(2*Math.PI*(y>1.6?.098:.071)),1024/.41,1.88,v=>rd(v)*1024);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=8;return t;}
 /** small picture of one design for the menu */

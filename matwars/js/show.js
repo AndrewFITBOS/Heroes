@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {V3,clamp,lerp,ss,ang} from './util.js';
 import {Wrestler,Res} from './rig.js';
-import * as P from './poses.js';
+import * as P from './poses.js';import {medal} from './chars.js';
 const {K,KM,SOLO,Frame}=P,SPLIT={h:0};
 /* what each contested move looks like as the bar goes from losing it (0) to getting it (1) */
 const BAR={ank:['ank0','ank1','ank2'],hic:['hic0','hic1','hic2'],fire:['hic0','fire1','fire2'],legs:['ref','legs0','legs1'],legsF:['flat','legsF','legsF'],cwt:['ref','cwt1','cwt2'],ball:['ref','ball1','ball2'],ballF:['flat','ball1','ball2'],arm:['flat','arm1','arm2'],kgr:['ref','ks1','roll1','roll2'],dbl:['dbl0','dbl1','dbl2'],sgl:['sgl0','sgl1','sgl2'],thr:['tie','tie','thr1'],gob:['fhl','fhl','gob'],groll:['spr','fhl','gob'],snap:['tie','fhl','spr'],up:['fhl','fhl','tie'],reshot:['fhl','spr','fhl'],peek:['spr','fhl','fhl'],brk:['refB','ref','flat'],tilt:['flat','flat','half'],half:['ref','half','half'],halfF:['flat','half','half'],cradle:['ref','half','crad'],cradleF:['flat','half','crad'],stand:['mret','stand0','stand','stand1'],sw:['ref','sw1','sw2'],roll:['refB','roll1','roll2'],back:['back0','back1','back2'],crad:['back0','crad','crad']};
@@ -28,6 +28,14 @@ function solo(B,sp,x,z,yaw,dt,t,o={}){const vx=(x-B.x)/Math.max(dt,.001),vz=(z-B
     B.res.t[2+i].lerpVectors(B.from.t[2+i],v1,q);B.res.p[2+i].lerpVectors(B.from.p[2+i],r1.p[2+i],q);}B.w.legs(B.res);settle(B,dt);
   P.hands(sp,FR,r1,B.w,o.op||B.w);if(wk>0&&!o.fix){const a=(B.f[0].p.x-B.f[1].p.x)*s+(B.f[0].p.z-B.f[1].p.z)*c;v3.set(s,0,c).multiplyScalar(clamp(a,-.5,.5)*.6*wk);r1.t[1].add(v3);r1.t[0].sub(v3);}
   for(let i=0;i<2;i++){B.res.t[i].lerpVectors(B.from.t[i],r1.t[i],q);B.res.p[i].lerpVectors(B.from.p[i],r1.p[i],q);}B.w.arms(B.res);}
+/** first, second and third on their blocks, with medals and confetti */
+export class Podium{constructor(scene,looks){this.scene=scene;this.g=new THREE.Group();scene.add(this.g);this.t=0;const H=[.62,.42,.26],X=[0,-1.02,1.02],m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.15});this.H=H;this.X=X;
+    H.forEach((h,i)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.98,h,.86),m('#17253d'));b.position.set(X[i],h/2,0);b.castShadow=b.receiveShadow=true;this.g.add(b);const top=new THREE.Mesh(new THREE.BoxGeometry(1.0,.035,.88),m(['#e0a020','#b9c2cb','#a8652e'][i]));top.position.set(X[i],h,0);top.receiveShadow=true;this.g.add(top);const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=['#f0b429','#d3dae1','#c98246'][i];x.font='104px Graduate';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,64,70);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const q=new THREE.Mesh(new THREE.PlaneGeometry(h*.8,h*.8),new THREE.MeshBasicMaterial({map:t,transparent:true}));q.position.set(X[i],h*.49,.436);this.g.add(q);});
+    this.B=looks.map((l,i)=>{const b=new Body(l,scene);b.w.root.position.set(X[i],H[i]+.0175,0);const md=medal(i);md.position.copy(b.w.bp[2]).negate();b.w.bones[2].add(md);return b;});
+    const n=170,G=new THREE.InstancedMesh(new THREE.PlaneGeometry(.035,.055),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),n);this.c=[...Array(n)].map((_,i)=>{G.setColorAt(i,new THREE.Color(['#f0b429','#c8323c','#2a62c9','#f3f0e6','#3f9d5d'][i%5]));return[(Math.random()-.5)*5,Math.random()*4.5,(Math.random()-.5)*3,Math.random()*6,.5+Math.random()*.6];});G.frustumCulled=false;this.G=G;this.g.add(G);this.o=new THREE.Object3D();}
+  update(dt){this.t+=dt;const t=this.t;this.B.forEach((b,i)=>{b.bt+=dt;const sp=i===0?((t/3.4|0)%2?SOLO.flex:SOLO.win):i===1?((t/5|0)%2?SOLO.arms:SOLO.idle):((t/6|0)%2?SOLO.flex:SOLO.arms);if(b.sp!==sp){if(b.sp)b.cut(.6);b.sp=sp;}solo(b,sp,0,0,0,dt,t+i*2,{up:1,fix:1});});
+    this.c.forEach((c,i)=>{c[1]-=c[4]*dt;if(c[1]<0)c[1]=4.4;const o=this.o;o.position.set(c[0]+Math.sin(t*1.3+c[3])*.18,c[1],c[2]+Math.cos(t+c[3])*.12);o.rotation.set(t*2+c[3],t*1.4+c[3],c[3]);o.updateMatrix();this.G.setMatrixAt(i,o.matrix);});this.G.instanceMatrix.needsUpdate=true;}
+  dispose(){this.B.forEach(b=>b.dispose());this.scene.remove(this.g);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}}
 export class Show{
   /** looks: [[look..],[look..]] for each team */
   constructor(scene,cam,looks,venue){this.scene=scene;this.cam=cam;this.B=looks.map(t=>t.map(l=>new Body(l,scene)));this.ref=new Body({ref:1,face:4,hair:3,hairc:5,skin:1,shoe:'#0c0c0e'},scene);this.key='';this.m=.5;this.az=0;this.F=new Frame();this.t=0;this.ex=.15;this.kick=0;this.rp={k:'rstand',t:0};this.rs=[2,1.4];this.zoom=1;this.orb=0;this.tilt=0;this.shake=0;this.v=venue;this.foc=new V3(0,.8,0);
