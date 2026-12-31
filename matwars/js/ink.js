@@ -35,5 +35,27 @@ export function tatTex(list,name){const c=document.createElement('canvas');c.wid
     for(const t of L)if(INK[t[0]].k==='sleeve'){x.save();INK[t[0]].d(x);x.restore();}
     for(let s=0;s<5;s++){const M=L.filter(t=>t[2]===s&&INK[t[0]].k!=='sleeve');for(const t of M)if(INK[t[0]].k==='band'){x.save();x.translate(0,AT[s]*H);x.scale(1,.9);art(x,t[0]);x.restore();}const m=M.filter(t=>INK[t[0]].k!=='band');m.forEach((t,i)=>{/* several in one spot spread around the arm */const u=(.5+(i?Math.ceil(i/2)*(i%2?1:-1)/Math.max(3,m.length):0)+1)%1,sc=m.length>2?.62:.82;for(const o of [-W,0,W]){x.save();x.translate(u*W+o,AT[s]*H);x.scale(sc*1.25,sc);art(x,t[0],name||'WRESTLER');x.restore();}});}x.restore();}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=8;return t;}
+/* everywhere else on the body. One big picture in four parts: front, back, the two legs, and the head. Each part: where it is, and how many dots make a meter each way.
+   Spots: name, across, height on the body in meters (for legs and head, across is the angle around, 0 is the front), size in meters, and band size */
+export const AREAS=[{n:'Left arm'},{n:'Right arm'},
+ {n:'Face and neck',all:'whole neck',s:[['Forehead',0,1.765,.085],['Right cheek',-.86,1.655,.052],['Left cheek',.86,1.655,.052],['Under right eye',-.50,1.672,.024],['Under left eye',.50,1.672,.024],['Chin',0,1.592,.030],['Throat',0,1.518,.062],['Right side of neck',-1.6,1.532,.078],['Left side of neck',1.6,1.532,.078],['Back of neck',3.14,1.535,.085]]},
+ {n:'Chest and stomach',all:'whole front',s:[['Right chest',-.082,1.315,.125],['Left chest',.082,1.315,.125],['Middle of chest',0,1.345,.20],['Stomach',0,1.13,.17],['Whole front',0,1.22,.30]]},
+ {n:'Back',all:'whole back',s:[['Upper back',0,1.35,.225],['Whole back',0,1.235,.33],['Lower back',0,1.06,.20],['Right shoulder blade',-.095,1.32,.125],['Left shoulder blade',.095,1.32,.125]]},
+ {n:'Left leg',all:'whole leg',s:[['Thigh',0,.598,.080],['Knee',0,.498,.075],['Shin',0,.375,.10],['Calf',3.14,.355,.105],['Above the sock',0,.268,.060]]}];
+AREAS.push({...AREAS[5],n:'Right leg'});AREAS[0].all=AREAS[1].all='whole arm';
+/** which way to turn the wrestler so a spot can be seen */
+export const facing=(a,s)=>a<2?(a?1.05:-1.05):a===4?Math.PI:a===3?0:a===2?-AREAS[2].s[s][1]:Math.abs(AREAS[a].s[s][1])>2?(a===5?-2.6:2.6):(a===5?-.35:.35);
+const small=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
+export function bodyTex(list,name){const Z=small()?.5:1,c=document.createElement('canvas');c.width=c.height=2048*Z;const x=c.getContext('2d');x.scale(Z,Z);
+  const part=(a,ox,oy,w,h,ppx,ppy,top,at)=>{const L=list.filter(t=>t[1]===a);if(!L.length)return;x.save();x.beginPath();x.rect(ox,oy,w,h);x.clip();x.translate(ox,oy);
+    for(const t of L)if(INK[t[0]].k==='sleeve'){const y0=a===2?(top-1.578)*ppy:0,hh=a===2?h-y0:h;x.save();x.beginPath();x.rect(0,y0,w,hh);x.clip();for(let k=0;k<w/W;k++){x.save();x.translate(k*W,y0);x.scale(1,a===2?.55:1);INK[t[0]].d(x);x.restore();}x.restore();}
+    for(const t of L){const q=INK[t[0]];if(q.k==='sleeve')continue;const S=AREAS[a].s[t[2]],y=(top-S[2])*ppy;if(q.k==='band'){const n=w/W,sy=a===2?1.05:a>4?.75:1.25;x.save();x.translate(0,y);for(let k=0;k<n;k++){x.save();x.beginPath();x.rect(k*W,-h,W,2*h);x.clip();x.translate(k*W,0);x.scale(1,sy);art(x,t[0]);x.restore();}x.restore();continue;}
+      const wrap=a===2||a>4,cx=at(S[1],a),k=S[3]/(q.k==='name'?(a<5?222:300):q.tall?290:220);for(const o of wrap?[-w,0,w]:[0]){x.save();x.translate(cx+o,y);x.scale(ppx(S[2])*k,ppy*k);if(q.k==='name'&&a<5)x.rotate(Math.PI/2);art(x,t[0],name||'WRESTLER');x.restore();}}
+    x.restore();};
+  const tp=()=>1024/.52,rd=(a)=>(a+Math.PI)/(2*Math.PI);
+  part(3,0,0,1024,1024,tp,1024/.59,1.49,v=>512+v*1024/.52);part(4,1024,0,1024,1024,tp,1024/.59,1.49,v=>512-v*1024/.52*-1);
+  for(const a of [5,6])part(a,a===5?0:512,1024,512,1024,y=>512/(2*Math.PI*(y>.6?.088:y>.45?.066:y>.25?.060:.045)),1024/.82,.92,v=>rd(v)*512);
+  part(2,1024,1024,1024,1024,y=>1024/(2*Math.PI*(y>1.6?.098:.071)),1024/.41,1.88,v=>rd(v)*1024);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=8;return t;}
 /** small picture of one design for the menu */
 const TH={};export function thumb(d,name){const k=d+(INK[d].k==='name'?name:'');if(TH[k])return TH[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=INK[d];x.fillStyle='#d8a887';x.fillRect(0,0,128,128);x.save();if(q.k==='sleeve'){x.scale(.25,.25);q.d(x);}else if(q.k==='band'){x.translate(-64,64);x.scale(.5,.5);q.d(x);}else{x.translate(64,64);x.scale(.44,.44);if(q.tall)x.scale(.8,.8);q.d(x,name||'WRESTLER');}x.restore();return TH[k]=c.toDataURL();}

@@ -49,3 +49,5 @@ input[type=text]{background:#0a1220;border:1px solid var(--line);padding:9px 12p
 
 #acts .x{display:none;min-height:60px;border-color:var(--gold)}.sp #acts .x{display:block}.it.mv kbd{font:400 24px/1 Graduate;color:var(--gold);width:34px;text-align:center}.stars{color:var(--gold);font-size:20px;letter-spacing:2px;white-space:nowrap}
 @media(max-height:520px){#acts .x{min-height:50px}}@media(max-width:700px){#acts .x{min-height:54px}.sp #strug{bottom:334px}.it.mv{flex-wrap:wrap}.it.mv>div{flex:1 1 calc(100% - 60px)}.touch .it.mv>div{flex-basis:100%}}.touch .it.mv kbd{display:none}
+
+.inkv #who{display:none}
