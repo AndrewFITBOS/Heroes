@@ -21,12 +21,15 @@ export const HORSES=[{id:'bay',name:'Bramble',role:'Bay',price:0,coat:'#ffffff'}
 export const xpFor=l=>250+l*150;
 /* dmg per bullet, shots per second, magazine, reload seconds, spread from the hip and aiming (radians), kick, range in metres */
 export const GUNS={
- rifle:{name:'Warden AR',cls:'Assault rifle',dmg:27,rate:9,mag:30,res:150,rl:2.1,spr:.030,ads:.0045,rec:.0085,rng:170,auto:1,zoom:1.55,price:0,slot:1},
- shotgun:{name:'Gatebreaker',cls:'Shotgun',dmg:14,pel:9,rate:1.5,mag:7,res:35,rl:2.8,spr:.055,ads:.036,rec:.040,rng:38,zoom:1.3,price:450,lv:2,slot:1},
- sniper:{name:'Longwatch',cls:'Sniper rifle',dmg:115,rate:.85,mag:5,res:30,rl:2.9,spr:.060,ads:.0004,rec:.050,rng:420,zoom:4.6,scope:1,price:900,lv:3,slot:1},
- mg:{name:'Bulwark',cls:'Machine gun',dmg:24,rate:12,mag:90,res:270,rl:4.4,spr:.045,ads:.010,rec:.0100,rng:180,auto:1,zoom:1.4,slow:1,price:1400,lv:5,slot:1},
- pistol:{name:'Sidearm',cls:'Pistol',dmg:26,rate:5.5,mag:14,res:70,rl:1.4,spr:.024,ads:.008,rec:.016,rng:75,zoom:1.35,price:0,slot:2}};
-export const DIFF=[['Recruit',.3,.6,1],['Soldier',.55,.8,1.35],['Veteran',1.1,1.05,1.8]]; /* name, enemy damage, enemy health, reward */
+ rifle:{name:'Warden AR',cls:'Full-auto rifle',dmg:36,rate:13.5,mag:60,res:480,rl:1.25,spr:.018,ads:.0025,rec:.0034,rng:200,auto:1,zoom:1.55,price:0,slot:1},
+ shotgun:{name:'Gatebreaker',cls:'Full-auto shotgun',dmg:19,pel:9,rate:3.4,mag:16,res:96,rl:1.9,spr:.050,ads:.032,rec:.018,rng:46,auto:1,zoom:1.3,price:450,lv:2,slot:1},
+ sniper:{name:'Longwatch',cls:'Fast sniper rifle',dmg:170,rate:1.9,mag:12,res:72,rl:1.9,spr:.045,ads:.0003,rec:.024,rng:460,auto:1,zoom:4.6,scope:1,price:900,lv:3,slot:1},
+ mg:{name:'Bulwark',cls:'Machine gun',dmg:33,rate:17,mag:200,res:800,rl:2.8,spr:.030,ads:.006,rec:.0036,rng:210,auto:1,zoom:1.4,slow:1,price:1400,lv:5,slot:1},
+ pistol:{name:'Sidearm',cls:'Full-auto pistol',dmg:34,rate:10,mag:30,res:240,rl:.95,spr:.020,ads:.006,rec:.0055,rng:95,auto:1,zoom:1.35,price:0,slot:2}};
+/* what soldiers on both sides carry: slower and weaker than yours */
+export const ARMS={rifle:{dmg:27,rate:8,mag:30,rl:2.4},shotgun:{dmg:14,rate:1.3,mag:7,rl:3,spr:.055},sniper:{dmg:115,rate:.8,mag:5,rl:3.2},mg:{dmg:24,rate:10,mag:70,rl:4.8},pistol:{dmg:26,rate:4,mag:14,rl:1.8}};
+/* name, enemy damage, enemy health, reward, how many enemies, aim help (radians), how well they aim */
+export const DIFF=[['Easy',.13,.5,1,.6,.075,.6],['Soldier',.32,.7,1.35,.85,.045,.85],['Veteran',.85,1,1.8,1,.018,1]];
 export const DAILY=[{id:'elim',n:12,text:'Defeat 12 raiders',pay:60},{id:'ride',n:2500,text:'Ride 2,500 metres',pay:50},{id:'head',n:5,text:'Land 5 headshots',pay:70},{id:'mission',n:1,text:'Finish a mission',pay:80},{id:'saddle',n:3,text:'Defeat 3 raiders from the saddle',pay:90},{id:'nade',n:2,text:'Defeat 2 raiders with grenades',pay:70}];
 /* The campaign. ready:1 means it is built and playable. The rest are the plan and are marked that way in the game */
 export const MISSIONS=[

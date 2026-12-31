@@ -5,8 +5,11 @@ A 3D wrestling game that runs in the browser: career, quick match, online with f
 - Rules, scoring, moves and computer wrestlers: `js/sim.js`
 - What each hold and move looks like: `js/poses.js`
 - Career events, unlocks, abilities and colors: `js/defs.js`
+- Tattoo designs: `js/ink.js`
+- Rankings and ratings: `js/ranks.js`
+- Commentary booth: `js/booth.js`, with the recorded lines in `data/voice.bin`
 - Gyms, arenas and crowds: `js/arena.js`
 
 The save is kept in the browser under `matwars_save_v1`. Do not rename it, or players lose their wrestlers.
 
-Uses three.js and PeerJS (MIT). Wood floor photo from ambientCG (CC0). Fonts: Graduate and Barlow Condensed (OFL).
+The commentators were recorded with the Kokoro voice model (Apache 2.0). Uses three.js and PeerJS (MIT). Wood floor photo from ambientCG (CC0). Fonts: Graduate and Barlow Condensed (OFL).
