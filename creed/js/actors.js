@@ -1,7 +1,7 @@
 // People, horses and guns, and how they move
 import * as THREE from 'three';
 import {V3,clamp,lerp} from './util.js';
-import {SKINS,CAMOS,HORSES} from './defs.js';
+import {SKINS,CAMOS,HORSES,GUNS} from './defs.js';
 const Q=THREE.Quaternion;let META=null,BUF=null;
 export async function loadModels(){const [m,b]=await Promise.all([fetch('data/models.json').then(r=>r.json()),fetch('data/models.bin').then(r=>r.arrayBuffer())]);META=m;BUF=b;}
 const col=h=>new THREE.Color(h);
@@ -40,7 +40,16 @@ function geo(id,lod){const k=id+lod;if(GEO.has(k))return GEO.get(k);const m=META
   g.boundingSphere=new THREE.Sphere(new V3(0,1,0),id==='horse'?2.6:1.6);GEO.set(k,g);return g;}
 /* ---------- guns ---------- */
 const GM=new Map();
-export function gun(type,camo){const c=CAMOS.find(x=>x.id===camo)||CAMOS[0];if(!GM.has(c.id))GM.set(c.id,vmat({gun:c.c,dirt:0,env:1.15}));const m=new THREE.Mesh(geo('g_'+type,'h'),GM.get(c.id));m.castShadow=true;return m;}
+/* extra parts that turn the one sniper into six different ones. z runs along the barrel, y .066 is the barrel, .125 the scope */
+const PM=(c,r=.5,m=.6,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e||0,emissiveIntensity:e?1.6:0});
+const DRESS={
+ ridge(C,B){const k=PM('#23262b',.45,.7),w=PM('#5b3a20',.75,0);C(.0155,.98,1.16,.066,k);C(.022,1.14,1.20,.066,k);C(.030,-.20,.20,.150,k);C(.040,.18,.30,.150,k);C(.036,-.28,-.19,.150,k);B(.05,.030,.30,0,.022,.36,w);B(.062,.020,.16,0,.072,-.40,w);},
+ hush(C,B){const k=PM('#14161a',.8,.25),g=PM('#3c4a3a',.85,.05);C(.031,.94,1.34,.066,k,20);C(.033,1.30,1.35,.066,k,20);for(let i=0;i<5;i++)C(.0325,1.0+i*.055,1.012+i*.055,.066,g);C(.029,-.16,.20,.140,k);C(.035,.18,.25,.140,k);B(.058,.045,.34,0,.035,.40,g);B(.06,.10,.05,0,-.02,-.44,g);},
+ storm(C,B){const k=PM('#1c1f24',.5,.6),t=PM('#9a7d4c',.8,.1);B(.036,.20,.085,0,-.135,.14,k,[.14,0,0]);B(.056,.052,.40,0,.066,.40,t);for(let i=0;i<7;i++)B(.060,.010,.022,0,.093,.24+i*.05,k);C(.021,1.0,1.10,.066,k);for(let i=0;i<3;i++)B(.05,.010,.014,0,.066,1.02+i*.03,k);C(.034,-.10,.13,.145,k);B(.05,.030,.03,0,.17,.0,k);B(.064,.11,.14,0,-.015,-.40,t);},
+ king(C,B){const k=PM('#2a2d31',.42,.8),d=PM('#14161a',.7,.4),r=PM('#8a1c18',.6,.2);C(.026,.60,1.34,.066,k,18);C(.020,1.30,1.38,.066,d);B(.110,.050,.075,0,.066,1.39,k);B(.118,.014,.018,0,.066,1.37,d);B(.118,.014,.018,0,.066,1.41,d);B(.074,.11,.44,0,.035,.28,k);B(.050,.15,.15,0,-.10,.16,d);C(.040,-.24,.22,.168,d);C(.052,.20,.34,.168,d);C(.046,-.32,-.22,.168,d);B(.080,.13,.16,0,-.01,-.40,k);B(.084,.02,.17,0,.066,-.40,r);B(.078,.02,.20,0,.095,.28,r);},
+ crown(C,B,add){const o=PM('#f2b63c',.2,1),w=PM('#f3ead2',.5,.1),r=PM('#c0102a',.15,.3,'#7a0616');C(.018,.96,1.20,.066,o);C(.027,1.16,1.25,.066,o);C(.031,-.18,.20,.148,w);for(const z of [-.18,-.02,.12,.20])C(.035,z-.008,z+.008,.148,o);C(.040,.20,.28,.148,o);B(.058,.042,.34,0,.036,.38,w);B(.062,.008,.35,0,.060,.38,o);B(.066,.10,.15,0,-.005,-.41,w);B(.070,.012,.16,0,.050,-.41,o);for(let i=0;i<3;i++)add(new THREE.OctahedronGeometry(.016),r,[.032,.036,.28+i*.10]);for(let i=0;i<5;i++)add(new THREE.ConeGeometry(.007,.03,4),o,[Math.sin(i*1.257)*.034,.148+Math.cos(i*1.257)*.034,.295],[1.57,0,0]);}};
+export function gun(type,camo){const s=GUNS[type]||{},base=s.m||type,c=CAMOS.find(x=>x.id===camo)||CAMOS[0],gk=type==='crown'?'crown':c.id;if(!GM.has(gk))GM.set(gk,vmat({gun:gk==='crown'?'#ffd27a':c.c,dirt:0,env:1.15}));const m=new THREE.Mesh(geo('g_'+base,'h'),GM.get(gk));m.castShadow=true;
+  if(DRESS[type]){const k='p_'+type;if(!GM.has(k)){const L=[],add=(g,t,p,r)=>{if(r){const q=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r));g.applyMatrix4(q);}g.translate(...p);L.push([g,t]);};DRESS[type]((r,a,b,y,t,n=16)=>add(new THREE.CylinderGeometry(r,r,b-a,n).rotateX(Math.PI/2),t,[0,y,(a+b)/2]),(w,h,d,x,y,z,t,r)=>add(new THREE.BoxGeometry(w,h,d),t,[x,y,z],r),add);GM.set(k,L);}for(const [g,t] of GM.get(k)){const q=new THREE.Mesh(g,t);q.castShadow=true;m.add(q);}}return m;}
 export const GRIP={pistol:[.0,.03,.2],rifle:[-.02,.36,.70],mg:[-.02,.34,.80],shotgun:[-.015,.40,.68],sniper:[-.025,.36,1.02]};
 /* ---------- skeleton ---------- */
 const X=new V3(1,0,0),Y=new V3(0,1,0),Z=new V3(0,0,1),t1=new V3(),t2=new V3(),t3=new V3(),t4=new V3(),t5=new V3(),q1=new Q(),q2=new Q(),q3=new Q(),qi=new Q(),I=new Q();
@@ -52,7 +61,7 @@ export class Human{
     this.bones=pos.map((p,i)=>{const b=new THREE.Bone();b.position.copy(PAR[i]<0?p:t1.copy(p).sub(pos[PAR[i]]));return b;});this.bones.forEach((b,i)=>{if(PAR[i]>=0)this.bones[PAR[i]].add(b);});
     this.mat=vmat(s);this.mesh=new THREE.SkinnedMesh(geo(s.base,'h'),this.mat);this.low=new THREE.SkinnedMesh(geo(s.base,'l'),this.mat);this.mesh.add(this.bones[0]);this.bones[0].updateMatrixWorld(true);this.sk=new THREE.Skeleton(this.bones);this.mesh.bind(this.sk,new THREE.Matrix4());this.low.bind(this.sk,new THREE.Matrix4());for(const m of [this.mesh,this.low]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;this.root.add(m);}this.low.visible=false;
     this.d={ua:pos[8].clone().sub(pos[7]),fa:pos[9].clone().sub(pos[8]),th:pos[14].clone().sub(pos[13]),sh:pos[15].clone().sub(pos[14])};this.L={ua:this.d.ua.length(),fa:this.d.fa.length(),th:this.d.th.length(),sh:this.d.sh.length()};this.mq=pos.map(()=>new Q());this.mp=pos.map(()=>new V3());if(this.gunM){this.root.add(this.gunM);}}
-  hold(type,camo){const k=type+(camo||'');if(this.gk===k)return;this.gk=k;if(this.gunM)this.root.remove(this.gunM);this.gunM=type?gun(type,camo):null;this.gt=type;if(this.gunM)this.root.add(this.gunM);}
+  hold(type,camo){const k=type+(camo||'');if(this.gk===k)return;this.gk=k;if(this.gunM)this.root.remove(this.gunM);this.gunM=type?gun(type,camo):null;this.gid=type;this.gt=type&&GUNS[type]&&GUNS[type].m||type;if(this.gunM)this.root.add(this.gunM);}
   lod(d){const l=d>34;if(l!==this.isLow){this.isLow=l;this.low.visible=l;this.mesh.visible=!l;}}
   set(i,q){const p=PAR[i];this.mq[i].copy(q);if(p<0)this.bones[i].quaternion.copy(q);else this.bones[i].quaternion.copy(qi.copy(this.mq[p]).invert().multiply(q));}
   fk(i){const p=PAR[i];this.mp[i].copy(this.bones[i].position);if(p>=0)this.mp[i].applyQuaternion(this.mq[p]).add(this.mp[p]);return this.mp[i];}

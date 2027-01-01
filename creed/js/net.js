@@ -45,12 +45,14 @@ function sync(){for(const p of NET.party)if(p.c!==NET.code)to(p.c,{t:'party',lis
 export function setCfg(o){Object.assign(NET.cfg,o);if(isHost()&&inParty())sync();else ev('ui');}
 const LIM=new Map();function flood(c,n=12){const t=performance.now(),a=(LIM.get(c)||[]).filter(x=>t-x<6000);a.push(t);LIM.set(c,a);return a.length>n;}
 function recv(l,m){if(!m||typeof m!=='object')return;
-  if(m.t==='hi'){const p=cc(m.p);if(!p.c||String(l.peer).slice(PFX.length)!==p.c){try{l.close();}catch(e){}return;}l.code=p.c;NET.links.set(p.c,l);NET.status.set(p.c,{...m.st,p});if(!m.r)send(l,{t:'hi',r:1,p:card(),st:stat()});upd(p);ev('ui');return;}
+  if(m.t==='hi'){const p=cc(m.p);if(!p.c||String(l.peer).slice(PFX.length)!==p.c){try{l.close();}catch(e){}return;}l.code=p.c;NET.links.set(p.c,l);NET.status.set(p.c,{...m.st,p});if(!m.r)send(l,{t:'hi',r:1,p:card(),st:stat()});upd(p);ev('ui');ev('linked',p.c);return;}
   const c=l.code;if(!c)return;
   switch(m.t){
    case 'st':{const p=cc(m.p);NET.status.set(c,{m:m.st&&m.st.m?1:0,n:+(m.st&&m.st.n)||1,p});upd(p);ev('ui');return;}
    case 'freq':{const p=cc(m.p);if(p.c!==c||SV.blocked.includes(c)||flood(c,4))return;if(isFriend(c)){send(l,{t:'fok',p:card()});return;}if(SV.sent.includes(c)){befriend(p);send(l,{t:'fok',p:card()});return;}if(!NET.reqs.some(r=>r.c===c)){NET.reqs.push(p);ev('toast',p.n+' wants to be friends');}ev('ui');return;}
    case 'fok':{if(SV.sent.includes(c)){befriend(cc(m.p));ev('toast','You and '+cc(m.p).n+' are friends now');}return;}
+   case 'gift':{if(!isFriend(c)||flood('g'+c,8))return;ev('gift',c,m);return;}
+   case 'gok':{if(isFriend(c))ev('gok',c,m);return;}
    case 'dm':{if(!isFriend(c)||flood(c))return;const x=cleanText(m.x);if(!x)return;log(c,{me:0,x});ev('dm',c,x);return;}
    case 'inv':{if(!isFriend(c)||flood(c,5))return;NET.invites=NET.invites.filter(i=>i.c!==c);NET.invites.push({c,n:name(c),t:Date.now()});ev('invite',c);ev('ui');return;}
    case 'join':{const p=cc(m.p);if(p.c!==c||SV.blocked.includes(c))return;if(!isHost()){send(l,{t:'nojoin',why:'full'});return;}if(NET.inMatch){send(l,{t:'nojoin',why:'match'});return;}if(NET.party.length>=MAX){send(l,{t:'nojoin',why:'full'});return;}NET.party=NET.party.filter(q=>q.c!==c);NET.party.push(p);ev('toast',p.n+' joined your party');sync();return;}

@@ -24,6 +24,12 @@ export const GUNS={
  rifle:{name:'Warden AR',cls:'Full-auto rifle',dmg:36,rate:13.5,mag:60,res:480,rl:1.25,spr:.018,ads:.0025,rec:.0034,rng:200,auto:1,zoom:1.55,price:0,slot:1},
  shotgun:{name:'Gatebreaker',cls:'Full-auto shotgun',dmg:19,pel:9,rate:3.4,mag:16,res:96,rl:1.9,spr:.050,ads:.032,rec:.018,rng:46,auto:1,zoom:1.3,price:450,lv:2,slot:1},
  sniper:{name:'Longwatch',cls:'Fast sniper rifle',dmg:170,rate:1.9,mag:12,res:72,rl:1.9,spr:.045,ads:.0003,rec:.024,rng:460,auto:1,zoom:4.6,scope:1,price:900,lv:3,slot:1},
+ /* more snipers. m: which model it is built on, mz: how far out the muzzle is, quiet: enemies far away do not hear it */
+ ridge:{name:'Ridgeline',cls:'Long range sniper',dmg:240,rate:1.3,mag:8,res:56,rl:1.7,spr:.045,ads:.00015,rec:.028,rng:600,auto:1,zoom:6,scope:1,price:1200,lv:4,slot:1,m:'sniper',mz:1.20},
+ hush:{name:'Whisper',cls:'Silent sniper',dmg:150,rate:2.3,mag:15,res:90,rl:1.7,spr:.040,ads:.0003,rec:.016,rng:420,auto:1,zoom:4.2,scope:1,price:1700,lv:6,slot:1,m:'sniper',mz:1.36,quiet:1},
+ storm:{name:'Stormpike',cls:'Full-auto sniper',dmg:95,rate:5.5,mag:25,res:150,rl:2.1,spr:.038,ads:.0008,rec:.011,rng:400,auto:1,zoom:3.4,scope:1,price:2200,lv:8,slot:1,m:'sniper',mz:1.10},
+ king:{name:'Kingsfall',cls:'Heavy sniper',dmg:520,rate:.9,mag:6,res:36,rl:2.5,spr:.060,ads:.0001,rec:.045,rng:700,auto:1,zoom:8,scope:1,price:3000,lv:10,slot:1,m:'sniper',mz:1.44},
+ crown:{name:'Crownbreaker',cls:'Golden sniper',dmg:320,rate:2.4,mag:16,res:96,rl:1.5,spr:.038,ads:.0001,rec:.020,rng:620,auto:1,zoom:6,scope:1,price:5000,lv:13,slot:1,m:'sniper',mz:1.24},
  mg:{name:'Bulwark',cls:'Machine gun',dmg:33,rate:17,mag:200,res:800,rl:2.8,spr:.030,ads:.006,rec:.0036,rng:210,auto:1,zoom:1.4,slow:1,price:1400,lv:5,slot:1},
  pistol:{name:'Sidearm',cls:'Full-auto pistol',dmg:34,rate:10,mag:30,res:240,rl:.95,spr:.020,ads:.006,rec:.0055,rng:95,auto:1,zoom:1.35,price:0,slot:2}};
 /* what soldiers on both sides carry: slower and weaker than yours */

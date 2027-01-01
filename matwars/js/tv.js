@@ -1,0 +1,95 @@
+// MATSIDE TV: watch live tournaments and friends, one at a time or all at once on a split screen
+import * as THREE from 'three';
+import {clamp,rng} from './util.js';import {Match,MV} from './sim.js';import {Show} from './show.js';import {buildArena} from './arena.js';
+import * as D from './defs.js';import * as RK from './ranks.js';import * as BO from './booth.js';import {Caller} from './call.js';import {audio,crowd,SND,VOL} from './fx.js';import {EMOTES} from './emotes.js';
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let X=null,up=false,watching=false,voice0=true,EV=[],day='',left=0,FR=new Map(),picks=new Set(),W=[],foc=null,big=null,T=0,uiT=0;
+const VS=new Map();/* one scene for each kind of arena, shared by every match in it */
+export const on=()=>up;
+/* ---------- today's ten tournaments ---------- */
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
+const LB=[106,113,120,126,132,138,144,150,157,165,175,190,215,285],KG=[57,61,65,70,74,79,86,92,97,125],CONF=['Heartland','Great Lakes','Blue Ridge','Lone Star','Pacific Coast','Iron Range','Tri-Rivers','Northern Plains','Gulf Coast','Big Sky'];
+function lineup(dy){const R=rng(hash(dy)),p=a=>a.splice(R()*a.length|0,1)[0],st=RK.STATES.slice(),cf=CONF.slice(),mine=X.SV.state;if(mine&&st.includes(mine))st.splice(st.indexOf(mine),1);const S=[mine&&RK.STATES.includes(mine)?mine:p(st),p(st),p(st)],dl=D.daily(dy);
+  return[{nm:'World Championships',v:3,lv:.92,kg:1,w:1},{nm:'National Championships',v:2,lv:.80},{nm:'USA Open',v:3,lv:.74},{nm:S[0]+' State Finals',v:1,lv:.55,st:S[0],kid:.12},{nm:p(cf)+' Conference Championship',v:2,lv:.62},{nm:S[1]+' State Finals',v:1,lv:.52,st:S[1],kid:.12},{nm:dl[2].nm,v:3,lv:.84,sk:1},{nm:S[2]+' State Finals',v:1,lv:.5,st:S[2],kid:.12},{nm:p(cf)+' Conference Championship',v:2,lv:.6},{nm:'Youth Nationals',v:0,lv:.22,kid:.7,h:.86}].map((e,i)=>new Ev(e,dy+'-'+i));}
+const RND=['Quarterfinal','Semifinal','Final'];
+/** one tournament that never stops: eight wrestlers, then the next weight class */
+class Ev{constructor(o,id){Object.assign(this,o);this.id=id;this.key='e'+id;this.ven=o.v;this.W=o.kg?KG:LB;this.wi=hash(id)%this.W.length;this.make();const R=rng(hash(id+new Date().getHours()));for(let i=R()*6|0;i>0;i--)this.settle();this.next();for(let i=R()*2400|0;i>0&&!this.M.over;i--){this.M.step(1/30);this.M.ev.length=0;}if(this.M.over){this.adv();this.next();}}
+  make(){const R=rng(hash(this.id+'w'+this.wi+this.W[this.wi])),nat=RK.COUNTRIES.slice();this.p=[...Array(8)].map(()=>{const f=D.foe(R,clamp(this.lv+(R()-.5)*.14,.03,.97),this.kid||0,this.h||1);if(this.sk&&R()<.6||!this.kid&&R()<.10)D.dress(f,()=>R()*.2);f.rt=RK.foeRt(f.lv);f.rec=RK.recOf(f.n,f.rt);f.nation=this.w?nat.splice(R()*nat.length|0,1)[0]:'United States';return f;});this.r=[0,1,2,3,4,5,6,7];this.nx=[];this.rd=0;this.mi=0;}
+  get pair(){return[this.p[this.r[this.mi*2]],this.p[this.r[this.mi*2+1]]];}
+  adv(){const w=this.M?this.M.over.i:this.sw;this.nx.push(this.r[this.mi*2+w]);this.mi++;if(this.mi*2>=this.r.length){this.r=this.nx;this.nx=[];this.mi=0;this.rd++;if(this.r.length<2){this.champ=this.p[this.r[0]];this.wi=(this.wi+1)%this.W.length;this.make();}}this.M=null;}
+  settle(){const [a,b]=this.pair;this.M=null;this.sw=Math.random()<.5+(a.lv-b.lv)*1.5?0:1;this.adv();}
+  next(){const T=this.pair.map(w=>[{...w,look:{...w.look}}]);X.clash(T);this.M=new Match({teams:T,ai:T.map(t=>[t[0].lv]),per:45,auto:false});this.ov=0;this.ch++;this.fresh=1;}
+  get title(){return this.nm;}get sub(){return`${this.W[this.wi]} ${this.kg?'kg':'lbs'}, ${RND[this.rd].toLowerCase()}`;}get final(){return this.rd===2;}
+  step(dt){if(!this.M)return[];this.ac=(this.ac||0)+dt;let n=0;while(this.ac>=1/60&&n++<8){this.ac-=1/60;this.M.step(1/60);}const e=this.M.ev.splice(0);if(this.M.over){this.ov+=dt;if(this.ov>8.5){this.adv();this.next();}}return e;}}
+Ev.prototype.ch=0;
+/** a friend's match, sent from their screen */
+class Friend{constructor(c){this.c=c;this.key='f'+c;this.M=null;this.ch=0;this.ven=1;this.q=[];this.t=0;this.fr=1;}
+  get st(){return X.N.NET.status.get(this.c);}get lv(){const s=this.st;return s&&s.lv&&s.lv.s?s.lv:null;}get title(){return this.ti||(this.lv&&(this.lv.x||this.lv.n))||'Friend';}get sub(){return X.N.name(this.c);}
+  got(m){if(m.t==='go'&&m.cfg&&Array.isArray(m.cfg.teams)&&m.cfg.teams.length===2){const c=m.cfg,T=c.teams.map(t=>(Array.isArray(t)?t:[]).slice(0,2).map(X.okW));if(!T[0].length||!T[1].length)return;for(const t of T)for(const w of t){if(!w.rt)w.rt=1000;if(!w.rec)w.rec=RK.recOf(w.n,w.rt);}this.ven=clamp(c.venue|0,0,3);this.ti=X.N.cleanText(c.title||'').slice(0,40);this.final=!!c.final;this.M=new Match({teams:T,ai:T.map(t=>t.map(()=>null)),per:+c.per||60});this.ch++;this.fresh=!c.late;this.t=0;}
+    else if(m.t==='s'&&this.M&&m.s){try{this.M.load(m.s);}catch(e){return;}this.t=0;this.q.push(...(m.e||[]).slice(0,30));}
+    else if(m.t==='em'&&this.M&&(m.s===0||m.s===1)&&m.e>0&&m.e<EMOTES.length){this.M.pk=this.M.pk||[null,null];this.M.pk[m.s]={e:m.e|0};}
+    else if(m.t==='bye')this.end=1;}
+  step(dt){if(!this.M)return[];this.t+=dt;this.M.coast(dt);if(this.end||this.t>12){this.M=null;this.end=0;this.ch++;}return this.q.splice(0);}}
+export function got(c,m){const f=FR.get(c);if(f)f.got(m);}
+export function gone(c){const f=FR.get(c);if(f){f.M=null;f.ch++;}}
+const friends=()=>{const N=X.N;for(const [c,s] of N.NET.status)if(s.lv&&s.lv.s&&X.SV.friends.some(f=>f.c===c)&&!FR.has(c))FR.set(c,new Friend(c));return[...FR.values()].filter(f=>f.lv||f.M);};
+/* ---------- opening and closing ---------- */
+export function initTV(o){X=o;$('#tvx').onclick=()=>{SND.ui();close();};$('#tvc').onclick=()=>{SND.ui();guide();};$('#tvg').addEventListener('click',gclick);$('#tvw').addEventListener('click',wclick);}
+export function open(){if(up)return;up=true;audio();voice0=VOL.voice;const d=D.today();if(d!==day){day=d;EV=lineup(d);picks=new Set();}else{/* the tournaments kept going while nobody was looking */const n=Math.min(12,Math.floor((performance.now()-left)/150000));if(n)for(const e of EV){for(let i=0;i<n;i++)e.settle();e.next();}}
+  $('#tv').classList.remove('hide');document.body.classList.add('tvon');const s=$('#tvs');s.classList.remove('go');void s.offsetWidth;s.classList.add('go');SND.cheer(.8);SND.whistle(.35);setTimeout(()=>SND.thud(1),330);BO.loadVoice();const f=friends();for(const q of f)picks.add(q.key);if(!picks.size)EV.slice(0,4).forEach(e=>picks.add(e.key));guide();}
+export function close(quiet){if(!up)return;wall([]);for(const f of FR.values())X.N.watchTv(f.c,0);FR.clear();for(const s of VS.values()){s.scene.remove(s.a.g);s.a.dispose();}VS.clear();BO.hush();VOL.voice=voice0;up=watching=false;left=performance.now();crowd(0,.2);$('#tv').classList.add('hide');document.body.classList.remove('tvon');X.R.setRenderTarget(null);if(!quiet)X.done();}
+/* ---------- the channel guide ---------- */
+const all=()=>[...friends(),...EV];
+function guide(){watching=false;wall([]);BO.hush();$('#tvw').classList.add('hide');$('#tvg').classList.remove('hide');$('#tvc').classList.add('hide');$('#tvf').textContent='';$('#tvh').textContent='';for(const k of [...picks])if(!all().some(f=>f.key===k))picks.delete(k);drawG();}
+const card=f=>{const M=f.M,t=M&&M.cfg.teams,s=picks.has(f.key),n=i=>t?esc(t[i][M.on[i]].n):'';return`<button class="ch ${s?'on':''}" data-k="${f.key}" aria-pressed="${s}"><span class="tick">${s?'\u2713':''}</span><b>${esc(f.title)}</b><small>${esc(f.sub)}</small>${M?`<span class="ln"><i style="background:${t[0][0].look.c1}"></i>${n(0)}<em data-s="0">${M.sc[0]}</em></span><span class="ln"><i style="background:${t[1][0].look.c1}"></i>${n(1)}<em data-s="1">${M.sc[1]}</em></span><span class="ck">${clk(M)}</span>`:`<span class="ln">${f.lv?esc(f.lv.n):'Waiting for a match'}</span>`}</button>`;};
+const clk=M=>{if(M.over)return M.over.how;if(M.ph==='intro')return'Coming out';const t=Math.max(0,Math.ceil(M.clk));return M.per>3?'Overtime':`Period ${M.per}, ${t/60|0}:${String(t%60).padStart(2,'0')}`;};
+let gk='';function drawG(){const F=friends(),L=all(),n=L.filter(f=>picks.has(f.key)).length,h=`<div class="gt"><h2>What do you want to watch?</h2><p>Pick as many as you like. They all play at once on a split screen.</p><div class="row"><button class="b alt" data-g="all">Pick all ${L.length}</button>${F.length?'<button class="b alt" data-g="fr">Only friends</button>':''}<button class="b alt" data-g="none">Clear</button><button class="b go" data-g="go" ${n?'':'disabled'}>${n?n===1?'Watch 1 match':`Watch ${n} matches`:'Pick a match'}</button></div></div>${F.length?`<h3>Friends wrestling now</h3><div class="chs">${F.map(card).join('')}</div>`:''}<h3>Today's tournaments</h3>${F.length?'':'<p class="dm">When friends are wrestling, they show up at the top. New tournaments start every day.</p>'}<div class="chs">${EV.map(card).join('')}</div>`;if(h===gk)return;gk=h;const g=$('#tvg'),y=g.scrollTop,a=document.activeElement,k=a&&a.dataset&&(a.dataset.k?`[data-k="${a.dataset.k}"]`:a.dataset.g?`[data-g="${a.dataset.g}"]`:'');g.innerHTML=h;g.scrollTop=y;if(k&&$('#tvg '+k))$('#tvg '+k).focus({preventScroll:true});}
+let hold=0;function gclick(e){const b=e.target.closest('button');if(!b)return;SND.ui();const d=b.dataset;if(d.k){picks.has(d.k)?picks.delete(d.k):picks.add(d.k);}else if(d.g==='all')all().forEach(f=>picks.add(f.key));else if(d.g==='none')picks.clear();else if(d.g==='fr'){picks.clear();friends().forEach(f=>picks.add(f.key));}else if(d.g==='go'){const L=all().filter(f=>picks.has(f.key));if(L.length)return start(L);}drawG();}
+/* ---------- the split screen ---------- */
+function start(L){watching=true;$('#tvg').classList.add('hide');$('#tvw').classList.remove('hide');$('#tvc').classList.remove('hide');$('#tvh').textContent=L.length>1?'Tap a match to hear the commentators':'';big=null;wall(L);if(L.length===1)listen(W[0]);}
+const site=v=>{let s=VS.get(v);if(!s){const scene=new THREE.Scene(),q=Math.min(1,X.q()),a=buildArena(v,q);scene.add(a.g);scene.background=new THREE.Color(a.bg);scene.environment=X.env();scene.environmentIntensity=[.55,.55,.36,.34][v];VS.set(v,s={scene,a,ex:0,t:0});}return s;};
+class Pane{constructor(f){this.f=f;this.cam=new THREE.PerspectiveCamera(36,1,.08,90);this.ch=-1;this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:X.q()?4:0});this.q=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:this.rt.texture,depthTest:false}));flat.add(this.q);this.ft=0;this.age=9;
+    const e=this.el=document.createElement('div');e.className='pn';e.innerHTML=`<button class="hit" aria-label="Listen to this match"></button><div class="tp"><b></b><small></small></div><div class="fl"><b></b><span></span></div><div class="nz">No match right now</div><div class="sbr"><span class="a"><i></i><b></b><em></em></span><span class="c"></span><span class="a r"><em></em><b></b><i></i></span></div><div class="ear">Commentary on</div><button class="bg">Make big</button>`;e._p=this;$('#tvw').append(e);this.$=s=>e.querySelector(s);}
+  set(){this.ch=this.f.ch;if(this.show){this.show.dispose();this.show=null;}const M=this.f.M;this.el.classList.toggle('no',!M);if(!M){this.s=null;return;}this.s=site(this.f.ven);this.show=new Show(this.s.scene,this.cam,M.cfg.teams.map(t=>t.map(w=>w.look)),this.f.ven,{lo:1});this.show.az=Math.random()*6;this.show.onThud=k=>{if(foc===this)SND.thud(k);};this.vis(false);this.k='';if(this.f.fresh){this.flash([0,1].map(i=>this.w(i).n.split(' ').pop()).join(' vs '),'',2.6);}if(foc===this)this.hello();this.f.fresh=0;}
+  vis(v){if(!this.show)return;for(const t of this.show.B)for(const b of t)b.w.root.visible=v;this.show.ref.w.root.visible=v;}
+  flash(a,b,s){const f=this.$('.fl');f.children[0].textContent=a;f.children[1].textContent=b;f.classList.add('on');this.ft=s;}
+  w(i){const M=this.f.M;return M.cfg.teams[i][M.on[i]];}
+  hello(){const M=this.f.M;if(this.ca)this.ca.end();this.ca=null;if(!M)return;this.ca=new Caller(M,{w:i=>this.w(i),ven:this.f.ven,final:this.f.final,rd:this.f.fr?this.f.title:this.f.sub,tv:1});this.ca.hi(M.ph!=='intro');}
+  hud(){const M=this.f.M;if(!M)return;const t=this.f.title,sb=this.f.sub,c=clk(M),k=[t,sb,c,M.sc,M.on].join('|');if(k===this.k)return;this.k=k;this.$('.tp b').textContent=t;this.$('.tp small').textContent=sb;const A=this.el.querySelectorAll('.sbr .a');for(let i=0;i<2;i++){const w=this.w(i);A[i].querySelector('b').textContent=w.n;A[i].querySelector('em').textContent=M.sc[i];A[i].querySelector('i').style.background=w.look.c1;}this.$('.sbr .c').textContent=c;}
+  dispose(){if(this.ca)this.ca.end();if(this.show)this.show.dispose();flat.remove(this.q);this.q.geometry.dispose();this.q.material.dispose();this.rt.dispose();this.el.remove();}}
+const flat=new THREE.Scene(),fc=new THREE.OrthographicCamera(0,1,1,0,-1,1);
+function wall(L){for(const p of W)p.dispose();W=[];foc=big=null;for(const f of FR.values())if(!L.includes(f)){if(X.N.NET.tw.has(f.c))X.N.watchTv(f.c,0);f.M=null;}for(const f of L)if(f.fr)X.N.watchTv(f.c,1);W=L.map(f=>new Pane(f));if(L.length)size();}
+/** lay the screens out so each one is as large as it can be */
+export function size(){if(!up||!W.length)return;const R=X.R,pr=Math.min(devicePixelRatio||1,[1,1.25,1.5][X.q()]||1);R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight,false);const box=$('#tvw').getBoundingClientRect(),w=box.width,h=box.height,g=6,n=W.length,ta=w>h?1.62:1.35;const fit=(n,w,h)=>{let b=[0,1,1];for(let c=1;c<=n;c++){const r=Math.ceil(n/c),cw=(w-g*(c-1))/c,ch=(h-g*(r-1))/r,u=Math.min(cw,ch*ta)*Math.min(ch,cw/ta)*Math.min(1,.6+.4*n/(c*r));if(u>b[0])b=[u,c,r];}return b;};
+  const put=(p,x,y,pw,ph)=>{p.el.style.cssText=`left:${x}px;top:${y}px;width:${pw}px;height:${ph}px`;p.el.classList.toggle('sm',pw<330||ph<190);p.box=[box.left+x,box.top+y,pw,ph];p.cam.aspect=pw/ph;p.cam.fov=p.cam.aspect<1?46:36;p.cam.updateProjectionMatrix();p.q.scale.set(pw,ph,1);p.q.position.set(box.left+x+pw/2,innerHeight-(box.top+y+ph/2),0);p.rt.setSize(Math.max(2,Math.round(pw*pr*rs)),Math.max(2,Math.round(ph*pr*rs)));p.age=99;};
+  const grid=(L,x0,y0,w,h)=>{const [,c,r]=fit(L.length,w,h),ch=(h-g*(r-1))/r;L.forEach((p,i)=>{const row=i/c|0,m=row===r-1?L.length-row*c:c,cw=(w-g*(m-1))/m;put(p,x0+(i%c)*(cw+g),y0+row*(ch+g),cw,ch);});};
+  if(big&&n>1){const o=W.filter(p=>p!==big);if(w>h){const s=Math.min(w*.3,Math.max(150,w*.24)),two=o.length>5,q=two?s*1.5:s;put(big,0,0,w-q-g,h);const c=two?2:1,r=Math.ceil(o.length/c),cw=(q-g*(c-1))/c,ch=(h-g*(r-1))/r;o.forEach((p,i)=>put(p,w-q+(i%c)*(cw+g),(i/c|0)*(ch+g),cw,ch));}else{put(big,0,0,w,h*.5);grid(o,0,h*.5+g,w,h*.5-g);}}else grid(W,0,0,w,h);
+  for(const p of W)p.$('.bg').textContent=p===big?'Show all':'Make big';fc.right=innerWidth;fc.top=innerHeight;fc.updateProjectionMatrix();document.body.classList.toggle('tv1',n===1);}
+/** commentary for one match at a time: tap another and it moves there, tap the same one and it stops */
+function listen(p){BO.hush();if(foc&&foc.ca){foc.ca.end();foc.ca=null;}if(foc)foc.el.classList.remove('on');if(!p||p===foc){foc=null;$('#tvh').textContent='Tap a match to hear the commentators';return;}foc=p;VOL.voice=true;p.el.classList.add('on');$('#tvh').textContent='';p.hello();}
+function wclick(e){const b=e.target.closest('button'),el=e.target.closest('.pn');if(!b||!el)return;const p=el._p;SND.ui();if(b.className==='bg'){big=big===p?null:p;if(big&&foc!==p)listen(p);size();}else listen(p);}
+export function key(e){if(e.code==='Escape'){e.preventDefault();if(big){big=null;size();}else if(watching)guide();else close();return;}const n=/^(?:Digit|Numpad)(\d)$/.exec(e.code);if(n&&watching){const p=W[(+n[1]+9)%10];if(p){SND.ui();listen(p);}}}
+/* ---------- the booth and the captions ---------- */
+function event(p,e){const M=p.f.M;if(!M||!p.show||!e||e.k==='push')return;try{p.show.ev(e,M);}catch(x){return;}const me=foc===p;if(me&&p.ca&&p.ca.M===M)p.ca.ev(e);const nm=e.i===0||e.i===1?p.w(e.i).n:'';const S=(f,...a)=>{if(me)SND[f](...a);};switch(e.k){
+  case'pts':p.flash(`${e.why} +${e.p}`,nm,1.8);S('cheer',.35+e.p*.15);if(!M.over&&M.per<=3){if(e.why==='Takedown'){const b=['thr','fire'].includes(M.S.mv);}else if(e.why==='Escape')0;else if(e.why==='Reversal')0;else 0;}break;
+  case'whistle':p.flash(e.why,'',1.3);S('whistle',.6);if(/period/.test(e.why))0;else if(/Overtime/.test(e.why))0;else 0;break;
+  case'period':p.flash(e.p>3?'Overtime':'Period '+e.p,'',1.4);break;case'go':S('whistle',.35);break;
+  case'shot':S('shoot');break;case'lock':S('grab');break;case'sprawl':S('thud',.6);break;case'counter':p.flash('Countered',nm,1.2);S('ooh');break;case'miss':S('thud',.3);break;case'chain':S('grab');break;
+  case'try':S('grab');break;case'hit':S('grab');if(e.mv==='legs')0;if(['half','tilt','cradle','cwt','ball','arm'].includes(e.mv))0;break;case'stuff':S('push',.3);break;
+  case'count':S('slap');break;case'bridge':S('ooh');break;case'tag':0;break;
+  case'over':{const h=e.how,ch=p.f.final&&!p.f.fr;p.flash(ch?'Champion':h==='Pin'?'Pin!':h,nm+(ch?'':' wins'),7);S('whistle',.8);S('cheer',1.2);}}}
+function chatter(){const p=foc,c=p&&p.ca;if(!c||c.M!==p.f.M){BO.booth(null,[]);return;}c.tick();}
+/* ---------- every frame ---------- */
+let bud=3,rs=1,avg=1/60,tc=0;
+export function frame(dt){T+=dt;avg=avg*.95+dt*.05;const R=X.R,shown=new Map(W.map(p=>[p.f,p]));
+  for(const f of [...EV,...FR.values()]){const E=f.step(dt),p=shown.get(f);if(!p)continue;if(p.ch!==f.ch)p.set();else for(const e of E)event(p,e);}
+  if(!watching){uiT+=dt;if(uiT>.5){uiT=0;drawG();}crowd(.12,.3);R.setRenderTarget(null);return;}
+  for(const s of VS.values())s.ex=0;let ex=0;for(const p of W){p.age++;if(!p.show||!p.f.M)continue;p.show.update(dt,p.f.M,-1);p.s.ex=Math.max(p.s.ex,p.show.ex);ex+=p.show.ex/W.length;p.hud();p.ft-=dt;if(p.ft<=0)p.$('.fl').classList.remove('on');}
+  for(const s of VS.values()){s.t+=dt;s.a.update(dt,s.t,s.ex);}
+  const dk=BO.talking()?.7:1;if(foc&&foc.show)crowd(foc.show.ex*dk,[.22,.6,1,1][foc.f.ven]*(.3+.7*dk));else crowd(ex*.6,.35);chatter();
+  /* not every small screen has to be redrawn every single frame. The one you are listening to always is */
+  const L=W.filter(p=>p.show&&p.f.M).sort((a,b)=>b.age-a.age),hot=[foc,big].filter((p,i,a)=>p&&p.show&&p.f.M&&a.indexOf(p)===i),G=[...hot,...L.filter(p=>!hot.includes(p))].slice(0,Math.max(bud,hot.length+(L.length>hot.length?1:0)));
+  for(const p of G){p.age=0;p.vis(true);const s=p.s.a.screen;if(s&&(p===(foc||big||W[0]))&&p.sk!==p.k){p.sk=p.k;const M=p.f.M;s.draw({n:[0,1].map(i=>p.w(i).n.split(' ').pop()),s:M.sc,c:[0,1].map(i=>p.w(i).look.c1),t:clk(M).split(', ').pop().slice(0,5),p:'P'+Math.min(M.per,4)});}R.setRenderTarget(p.rt);R.render(p.s.scene,p.cam);p.vis(false);}
+  R.setRenderTarget(null);for(const p of W)p.q.visible=!!p.show;R.render(flat,fc);
+  /* match the work to the device */if(++tc>70){tc=0;if(avg>1/34){if(bud>1)bud--;else if(rs>.55){rs-=.15;size();}}else if(avg<1/52&&bud<W.length)bud++;}}
+export const peek=()=>({W,EV,FR,get foc(){return foc;},get big(){return big;},listen,start,guide,all,picks,VS});

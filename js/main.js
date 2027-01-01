@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {buildWorld,V3,clamp,lerp} from './world.js';import {Human,Car} from './actors.js';import {FX,SND,VOL,audio,music} from './fx.js';
-import {SKINS,MISSIONS,DIFF,DAILY,GUNS,CUR,xpFor} from './defs.js';
+import {SKINS,CAMOS,CHUTES,PAINTS,MISSIONS,DIFF,DAILY,GUNS,CUR,xpFor} from './defs.js';import {makeGifts} from './gift.js';
 import * as N from './net.js';import {NET} from './net.js';import * as GM from './game.js';import {G,P,KEY,IN,HOOK} from './game.js';
 import * as UI from './ui.js';import {$,toast,TOUCH} from './ui.js';
 /* ---------- saved game ---------- */
@@ -50,6 +50,13 @@ HOOK.end=(win,title,sub)=>{const z=G.mode==='zero',s=G.score,pl=G.place||(win?1:
   SV.valor+=v;SV.stats.matches++;SV.stats.elims+=s.elims;addXP(xp);save();const id=G.id;setTimeout(()=>{if(!G.on||G.id!==id)return;if(document.pointerLockElement)document.exitPointerLock();$('#etitle').textContent=title;$('#esub').textContent=sub;$('#estats').innerHTML=L.map(l=>`<div><span>${l[0]}</span><span>+${l[1]}</span></div>`).join('')+`<div><span>Headshots</span><span>${s.heads}</span></div><div><span>Experience</span><span>+${xp}</span></div><div class="tot"><span>${CUR} earned</span><span>+${v}</span></div>`;$('#end').classList.remove('hide');UI.prompt(null);},win?2400:900);if(win)UI.big(title,sub);};
 Object.assign(HOOK,{feed:UI.feed,mark:UI.mark,hurt:UI.dir,big:UI.big,hint:UI.hint,guns:()=>UI.slots(),ammo:UI.ammo,track,obj:UI.obj,begin:()=>UI.slots(),step:(s,i)=>{UI.obj();if(busy)return;UI.big(s.text,'');if(s.say)UI.say(s.say);SND.alert();},kill:(b,h)=>{track('elim',1);if(h)track('head',1);UI.big('',(h?'Headshot on ':'Eliminated ')+b.name);},died:n=>UI.big('You are out',n?'Taken out by '+n:'The Blackout got you')});
 /* ---------- online ---------- */
+/* ---------- gifts ---------- */
+const GL=(k,L,css)=>({all:()=>L.filter(i=>i.price).map(i=>({id:i.id,n:i.name,get img(){return k==='skin'?face(i.id):undefined;},css:css&&css(i)})),has:i=>SV.own.includes(k+':'+i),give:i=>{SV.own.push(k+':'+i);save();}}),hx=n=>'#'+n.toString(16).padStart(6,'0');
+const GF=makeGifts({key:'heroes_gifts_v1',busy:()=>!!G.on||!world,sound:()=>SND.win(),toast:t=>toast(t),changed:()=>UI.render(),friends:()=>SV.friends.map(f=>({c:f.c,n:f.n,on:NET.status.has(f.c)})),send:(c,m)=>{N.to(c,m);},
+  money:{n:CUR,max:10000,get:()=>SV.valor,add:n=>{SV.valor=Math.max(0,SV.valor+n);save();}},
+  kinds:[{k:'skin',n:'Skins',...GL('skin',SKINS.filter(s=>!s.hidden))},{k:'camo',n:'Gun camos',...GL('camo',CAMOS,i=>`linear-gradient(120deg,${hx(i.c)} 60%,${hx(i.t)} 60%)`)},{k:'chute',n:'Parachutes',...GL('chute',CHUTES,i=>`repeating-linear-gradient(90deg,${i.a} 0 18px,${i.b} 18px 36px)`)},{k:'paint',n:'Car paint',...GL('paint',PAINTS,i=>i.c)}],
+  theme:{bg:'#160d36',bg2:'#2b1c62',line:'#4a3b8a',ink:'#fff',dim:'#c5bfe0',go:'#ffe03a',goi:'#160d36',font:'system-ui,sans-serif',head:'800 32px/1.1 "Barlow Condensed","Arial Narrow",sans-serif',r:8,pic:'1/1'}});
+NET.ev.gift=(c,m)=>{const a=GF.got(c,N.name(c),m);if(a)N.to(c,a);};NET.ev.gok=(c,m)=>GF.acked(c,m);NET.ev.linked=c=>GF.flush(c);
 Object.assign(NET.ev,{ui:()=>{if(!G.on&&world){look3();UI.render();}},toast:t=>toast(t),chat:UI.gotChat,dm:(c,x)=>{SND.pick();if(!(UI.page==='friends'&&UI.openChatNow()===c))toast(N.name(c)+': '+x);},invite:c=>{SND.alert();toast(N.name(c)+' invited you to play',()=>{if(G.on){GM.stop();lobby();}N.join(c).then(r=>{if(r)toast(r);});},'Join');},talk:()=>{},left:c=>{if(G.on)GM.dropRemote(c);},hostgone:()=>{if(G.on&&!G.over){G.host=true;G.mp=false;for(const c of [...G.remotes.keys()])GM.dropRemote(c);}},
   game:(m,c)=>{if(m.t==='go'){if(N.isHost()||c!==NET.host)return;const g=m.cfg||{};if(G.on){GM.stop();$('#hud').classList.add('hide');}const cfg={mode:g.mode==='black'?'black':'zero',map:MISSIONS.some(x=>x.id===g.map)?g.map:'m1',seed:(+g.seed||1)|0,time:['gold','night','storm'].includes(g.time)?g.time:'gold',diff:[0,1,2].includes(g.diff)?g.diff:1,rival:!!g.rival};$('#end').classList.add('hide');begin(cfg);}else if(busy){if(m.t!=='p'&&m.t!=='bs'&&early.length<500)early.push([m,c]);}else GM.net(m,c);}});
 /* ---------- input ---------- */
@@ -89,5 +96,5 @@ async function boot(){VOL.sfx=SV.set.sfx;VOL.music=SV.set.music;VOL.blood=SV.set
   GM.init({scene,cam,world,fx,SV,S:SV.set});quality();rollDaily();UI.initUI({SV,save,A:{play,face,look:look3,view:p=>{lview=p;look3();},quality}});await step(1,'Ready');NET.party=[{c:'',n:SV.name,s:SV.skin,l:SV.level}];N.start(SV,save);look3();lobbyCam();UI.go('play');$('#lobby').classList.remove('hide');$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),520);
   if(!SV.name){const h=$('#hello');h.classList.remove('hide');h.querySelector('form').onsubmit=e=>{e.preventDefault();const n=N.cleanName($('#hname').value);if(n.length<2){$('#hname').focus();return;}SV.name=n;save();h.classList.add('hide');audio();music(true);N.pushStat();look3();UI.render();};}
   addEventListener('pointerdown',()=>{audio();if(!G.on&&world)music(true);},{capture:true});requestAnimationFrame(frame);}
-window.__H={G,P,GM,NET,N,SV,IN,KEY,begin,lobby,scene,cam,R,get fx(){return fx;},get world(){return world;},get comp(){return comp;},UI,LS,LC,fps:()=>fps};
+window.__H={GF,G,P,GM,NET,N,SV,IN,KEY,begin,lobby,scene,cam,R,get fx(){return fx;},get world(){return world;},get comp(){return comp;},UI,LS,LC,fps:()=>fps};
 boot().catch(e=>{console.error(e);$('#ltext').textContent='Something went wrong while loading. Refresh the page to try again.';});

@@ -9,7 +9,7 @@ const BAR={ank:['ank0','ank1','ank2'],hic:['hic0','hic1','hic2'],fire:['hic0','f
 const FIN={ank:[[0,'ank2'],[.36,'dblF'],[.74,'dblG'],[.95,'dblG']],hic:[[0,'hic2'],[.36,'dblF'],[.74,'dblG'],[.95,'dblG']],fire:[[0,'fire2'],[.46,'fire3'],[.94,'thr3'],[1.2,'thr3']],dbl:[[0,'dbl2'],[.32,'dblF'],[.72,'dblG'],[.95,'dblG']],sgl:[[0,'sgl2'],[.40,'sglF'],[.78,'dblG'],[.95,'dblG']],thr:[[0,'thr1'],[.42,'thr2'],[.86,'thr3'],[1.15,'thr3']],ctr:[[0,'stand0'],[.35,'stand'],[.72,'mret'],[.8,'mret']]};
 const BL={free:.34,shoot:.16,clinch:.16,fin:.12,front:.26,ride:.42,flat:.38,work:.26,back:.45,pinned:.3};
 const ra=new Res(),rb=new Res(),r1=new Res(),v1=new V3(),v2=new V3(),v3=new V3();
-class Body{constructor(look,scene){this.w=new Wrestler(look);this.scene=scene;scene.add(this.w.root);this.res=this.w.res;this.from=new Res();this.lift=0;this.bt=9;this.bl=.3;this.f=[new V3(),new V3()].map(p=>({p,a:new V3(),t:1,on:false}));this.x=0;this.z=0;this.yaw=0;this.vx=0;this.vz=0;this.sw=0;this.nx=Math.random()*9;}
+class Body{constructor(look,scene,opt){this.w=new Wrestler(look,opt);this.scene=scene;scene.add(this.w.root);this.res=this.w.res;this.from=new Res();this.lift=0;this.bt=9;this.bl=.3;this.f=[new V3(),new V3()].map(p=>({p,a:new V3(),t:1,on:false}));this.x=0;this.z=0;this.yaw=0;this.vx=0;this.vz=0;this.sw=0;this.nx=Math.random()*9;}
   cut(d){this.from.copy(this.res);this.bt=0;this.bl=d;}dispose(){this.scene.remove(this.w.root);this.w.dispose();}
   get k(){const u=clamp(this.bt/this.bl,0,1);return u*u*(3-2*u);}
   look(l){this.w.setLook(l);}}
@@ -41,7 +41,7 @@ export class Podium{constructor(scene,looks){this.scene=scene;this.g=new THREE.G
   dispose(){this.B.forEach(b=>b.dispose());this.scene.remove(this.g);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}}
 export class Show{
   /** looks: [[look..],[look..]] for each team */
-  constructor(scene,cam,looks,venue){this.scene=scene;this.cam=cam;this.B=looks.map(t=>t.map(l=>new Body(l,scene)));this.ref=new Body({ref:1,face:4,hair:3,hairc:5,skin:1,shoe:'#0c0c0e'},scene);this.key='';this.m=.5;this.az=0;this.F=new Frame();this.t=0;this.ex=.15;this.kick=0;this.rp={k:'rstand',t:0};this.rs=[2,1.4];this.zoom=1;this.orb=0;this.tilt=0;this.shake=0;this.v=venue;this.foc=new V3(0,.8,0);
+  constructor(scene,cam,looks,venue,opt){this.scene=scene;this.cam=cam;this.B=looks.map(t=>t.map(l=>new Body(l,scene,opt)));this.ref=new Body({ref:1,face:4,hair:3,hairc:5,skin:1,shoe:'#0c0c0e'},scene);this.key='';this.m=.5;this.az=0;this.F=new Frame();this.t=0;this.ex=.15;this.kick=0;this.rp={k:'rstand',t:0};this.rs=[2,1.4];this.zoom=1;this.orb=0;this.tilt=0;this.shake=0;this.v=venue;this.foc=new V3(0,.8,0);
     this.B.forEach((t,i)=>t.forEach((b,j)=>{b.x=(j?1:.6)*(i?1:-1)*(j?4.6:1)+0;b.z=(i?1:-1)*(j?.6:1.0);b.yaw=i?Math.PI:0;}));}
   dispose(){for(const t of this.B)for(const b of t)b.dispose();this.ref.dispose();}
   ev(e,M){if(e.k==='pts'){this.rp={k:'rpts',t:1.3};this.ex=Math.min(1,.45+e.p*.13);}else if(e.k==='whistle')this.rp={k:'rwhis',t:1.4};else if(e.k==='go')this.rp={k:'rgo',t:.6};else if(e.k==='lock'||e.k==='shot')this.ex=Math.max(this.ex,.38);else if(e.k==='count')this.ex=Math.max(this.ex,.55+e.n*.1);else if(e.k==='over'){this.ex=1;this.kick=1;}else if(e.k==='hit')this.shake=.5;else if(e.k==='sprawl')this.ex=Math.max(this.ex,.4);}
