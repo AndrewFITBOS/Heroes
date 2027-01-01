@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sky Hop</title>
-<meta name="claude:search" content="Sky Hop is a colorful 3D platform jumping game played in the browser. You run, jump and double jump a small round teal character across floating islands above a sea of lava, collecting coins and racing the clock to a golden flag. It has three levels (day, sunset and night), checkpoints, saved best times, and keyboard, mouse and touch controls. Also known as a 3D platformer, obby or parkour game.">
+<meta name="claude:search" content="Sky Hop is a colorful 3D platform jumping game played in the browser. You run, jump and double jump a small round teal character across floating islands above a sea of lava, collecting coins and racing the clock to a golden flag. It has 35 levels in seven worlds that unlock one at a time, checkpoints, saved best times, and keyboard, mouse and touch controls. Also known as a 3D platformer, obby or parkour game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
 <style>
@@ -32,19 +32,25 @@ padding:max(22px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 
 #menu h1{font-size:clamp(56px,13vmin,112px);letter-spacing:.01em}
 #menu header p{margin:6px 0 0;font-size:18px;font-weight:900;text-shadow:0 1px 3px var(--ink),0 0 10px var(--ink)}
 #deck{width:min(680px,100%);display:grid;gap:14px;justify-items:center}
-#levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
-#levels button{background:var(--paper);border-radius:18px;padding:12px 10px;text-align:left;line-height:1.25;border:4px solid transparent}
+#levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%}
+#wbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:#14304dd9;color:#fff;border-radius:18px;padding:8px}#wbar div{text-align:center;line-height:1.2}#wbar b{display:block;font:400 22px/1.1 "Lilita One",system-ui,sans-serif}#wbar span{font-size:14px}#wbar .alt{color:var(--ink);min-width:72px}#wbar button:disabled{opacity:.35;cursor:default}
+#pick{margin:0;color:#fff;font-weight:900;font-size:18px;text-shadow:0 1px 3px var(--ink),0 0 10px var(--ink)}
+#levels button:disabled{background:#c3d0da;color:#4a5f73;cursor:default}#levels button:disabled i{filter:grayscale(1);opacity:.5}
+#msg small{display:block;font:900 18px/1.3 Nunito,system-ui,sans-serif;margin-top:6px}
+#levels button{background:var(--paper);border-radius:18px;padding:10px 6px;text-align:center;line-height:1.25;border:4px solid transparent}
 #levels button[aria-pressed=true]{border-color:var(--gold)}
 #levels i{display:block;height:34px;border-radius:9px;margin-bottom:8px}
-#levels b{display:block;font:400 18px/1.1 "Lilita One",system-ui,sans-serif}
+#levels b{display:block;font:400 28px/1.1 "Lilita One",system-ui,sans-serif}
 #levels span{font-size:14px}
 #how{margin:0;background:#14304dd9;color:#fff;border-radius:12px;padding:7px 14px;font-size:14px;text-align:center}
-@media(max-height:480px){#menu h1{font-size:44px}#menu header p{display:none}#levels i{display:none}#deck{gap:8px}#levels button{padding:7px 10px}.go{padding:12px 28px}#menu #how{display:none}}
+@media(max-height:480px){#menu h1{font-size:44px}#menu header p{display:none}#levels i{display:none}#pick{display:none}#wbar{padding:4px 8px}#deck{gap:8px}#levels button{padding:7px 10px}.go{padding:12px 28px}#menu #how{display:none}}
 </style>
 <section id="menu">
  <header><h1>Sky Hop</h1><p id="tag">Reach the golden flag. Don’t touch the lava.</p></header>
  <div id="deck">
+  <div id="wbar"><button class="alt" id="wprev" aria-label="Previous world">Back</button><div><b id="wname"></b><span id="wdone"></span></div><button class="alt" id="wnext" aria-label="Next world">Next</button></div>
   <div id="levels" role="group" aria-label="Choose a level"></div>
+  <p id="pick"></p>
   <button class="go" id="play" disabled>Loading…</button>
   <p id="how">WASD or arrows to move, mouse to look, Space to jump, Space again in the air to double jump</p>
  </div>
@@ -59,6 +65,8 @@ padding:max(22px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 
 #hud button{pointer-events:auto;background:#14304dd9;color:#fff;border-radius:14px;padding:0 14px;font-size:15px;margin-left:auto}
 #bar{position:absolute;left:0;top:0;height:5px;background:var(--gold);width:0}
 #msg{position:absolute;left:0;right:0;top:24%;text-align:center;color:#fff;font:400 34px/1.1 "Lilita One",system-ui,sans-serif;text-shadow:0 3px 0 var(--ink),0 0 12px var(--ink);opacity:0;transition:opacity .25s;padding:0 16px}
+#hud #msg{display:block}
+@media(max-width:430px){#levels{gap:6px}#levels button{padding:8px 2px}#levels span{font-size:12px}}
 #touch{position:fixed;inset:0;z-index:1;pointer-events:none}
 #stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;background:#ffffff40;border:3px solid #ffffffa0;left:calc(96px + env(safe-area-inset-left));bottom:calc(92px + env(safe-area-inset-bottom));top:auto}
 #stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff}
@@ -104,7 +112,7 @@ let seed=1,state='menu',cur=0;const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647
 
 /* ---------- Levels. Each step: [turn in degrees, gap, height change, type, radius]
    n normal, m moving, c crumbling, b bouncy, k checkpoint, g goal ---------- */
-const LEVELS=[
+const CLASSIC=[
 {name:'Green Isles',css:'linear-gradient(#3fa9f0 40%,#7ed957 40%)',top:0x6fcf4a,edge:0x4ba534,rock:0x9b6b4a,sky:[0x2f9bea,0xc4ecff],fog:0xa9defb,sun:0xfff3d6,sunI:2.6,hemi:[0xdff3ff,0x9c7b5a,1.7],cloud:0xffffff,sunDir:[.5,.8,.35],root:262,
  steps:[[0,2.4,0,'n',3],[0,2.6,.4,'n',2.6],[18,2.8,.6,'n',2.6],[18,3,.6,'n',2.4],[10,5.4,0,'n',3],[-15,3,.8,'n',2.4],[-20,3,.8,'k',3.2],
  [-20,2.6,0,'b',2],[-10,3,4.6,'n',3],[0,3.2,-.6,'n',2.4],[15,3,0,'m',2.6],[15,3.4,.4,'n',2.6],[20,5.8,-.5,'n',3],[10,3,.6,'k',3.2],
@@ -121,11 +129,38 @@ const LEVELS=[
  [-25,3.2,0,'b',1.9],[-15,3.4,4.8,'b',1.9],[-10,3.4,4.8,'n',2.4],[10,3.4,-.6,'m',2.1],[20,3.4,.2,'m',2.1],[20,3.2,.5,'k',2.9],
  [10,3.4,.5,'c',2],[0,3.4,.5,'c',2],[-15,6,-.2,'c',2.2],[-15,3.4,.6,'n',2],[0,3.6,.6,'g',4]]}
 ];
-const LAVA=-13;
+/* Seven worlds of five levels. The first three are the original islands, and each original level is the last one in its world */
+const WORLDS=[
+{name:'Green Isles',leaf:0x3fae4a,names:['First Hops','Leafy Steps','Spring Garden','Windy Meadow','Green Isles'],hint:'Jump, then jump again in the air for the long gaps'},
+{name:'Sunset Drift',leaf:0xe8703a,names:['Blue Movers','Drifting Dunes','Golden Gap','Long Shadows','Sunset Drift'],hint:'Blue islands slide side to side'},
+{name:'Midnight Glow',leaf:0x2f9c93,names:['Night Lights','Cracked Path','Quick Feet','Moon Ladder','Midnight Glow'],hint:'Glowing islands crumble. Keep moving'},
+{name:'Frost Peaks',leaf:0x5fb7c9,names:['Thin Ice','Snow Lifts','Slippery Stairs','Blizzard Pass','Frozen Crown'],hint:'Ice is slippery. Purple islands go up and down',css:'linear-gradient(#5aa0d8 40%,#e8f6ff 40%)',top:0xe8f6ff,edge:0x9cc9e6,rock:0x6d86a8,sky:[0x4d97d4,0xe6f4ff],fog:0xd0e8f8,sun:0xffffff,sunI:2.3,hemi:[0xeaf6ff,0x8fa6c4,1.5],cloud:0xffffff,sunDir:[.3,.7,.6],root:247},
+{name:'Thunder Reach',leaf:0x4f8a6a,names:['Spin Cycle','Gray Skies','Iron Arms','Gale Force','Eye of the Storm'],hint:'Jump over the spinning bars',css:'linear-gradient(#3c465c 40%,#7f9a78 40%)',top:0x7f9a78,edge:0x54685a,rock:0x444a58,sky:[0x28303f,0x98a3b8],fog:0x737d92,sun:0xd6deff,sunI:1.7,hemi:[0xc4cee6,0x6a5a5a,1.5],cloud:0x656e88,sunDir:[-.4,.8,.2],root:185},
+{name:'Ember Keep',leaf:0xff8a2a,names:['Rising Heat','Ash Stairs','Burning Bridges','Furnace Run','Heart of Fire'],hint:'The lava is rising. Get to the next flag',css:'linear-gradient(#5a1420 40%,#ff6a2a 40%)',top:0x80524a,edge:0xe04e1e,rock:0x3a2426,sky:[0x2a0b16,0xff7a3a],fog:0xa83c20,sun:0xffb080,sunI:2.1,hemi:[0xffb090,0xff5a2a,1.3],cloud:0x6a3030,sunDir:[.5,.5,-.5],root:208},
+{name:'Star Road',leaf:0xff7ad9,names:['Liftoff','Comet Trail','Zero Gravity','Edge of Space','The Last Star'],hint:'Everything at once. Good luck',css:'linear-gradient(#0c0620 40%,#b48cff 40%)',top:0xb48cff,edge:0x7a4fe0,rock:0x3a2c78,sky:[0x05030f,0x3f1d72],fog:0x22134c,sun:0xe0d0ff,sunI:1.9,hemi:[0xc0a8ff,0xff6ab0,1.35],cloud:0x54429c,sunDir:[.2,.8,.5],stars:1,root:233}];
+CLASSIC.forEach((c,i)=>{const {steps,name,...t}=c;WORLDS[i]={...t,...WORLDS[i]}});
+/* how far one jump or a double jump carries, landing dy higher */
+const reach1=dy=>8.2*(.414+Math.sqrt(2*(2.4-dy)/37)),reach2=dy=>8.2*(.785+Math.sqrt(2*(4.33-dy)/37));
+/* Builds level i. Every setting below only ever gets harder as i goes up */
+const SEEDS=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,2,1,0,1,2,1,2,1,6,1,1,7,0,0];
+function make(i,sd=SEEDS[i]||0){seed=4021+i*7919+sd*104729;for(let k=0;k<5;k++)rnd();const d=i/34,w=Math.floor(i/5),n=i<4?10+i*3:Math.max(23+Math.round((i-5)*.55),24+Math.floor((i-5)*.52)),seg=i<5?5:Math.round(5+d*2.4);
+ const pool=[['n',10-w*.8],['b',1.4],['m',w>0?(w===1?4.5:2+d*3):0],['c',w>1?2+d*3.4:0],['i',w>2?(w===3?4:1.6):0],['v',w>2?1.2+d*2.4:0],['x',w>3?(w===4?3:1.8):0]],tot=pool.reduce((a,q)=>a+q[1],0);
+ const out=[];let h=0,x=0,z=0,pr=3.6,pt='n',since=0,sgn=rnd()<.5?-1:1,run=0;const pos=[[0,0,3.6]];
+ for(let k=1;k<=n;k++){since++;let t;if(k===n)t='g';else if(since>seg&&pt!=='b'){t='k';since=0}else{let q=rnd(0,tot);t='n';for(const [a,b] of pool){if(q<b){t=a;break}q-=b}if(k<3||(t==='b'||t==='x')&&(pt==='b'||pt==='x'||k>n-2))t=t==='b'||t==='x'||k<2?'n':t}
+  let R=Math.min(lerp(2.7,1.5,d),i>4?2.6-(i-5)*.04:9)*rnd(.9,1.12);if(t==='k')R=lerp(3.2,2.3,d);if(t==='g')R=4;if(t==='x')R=Math.max(2.9,R+.9);if(t==='i')R=Math.max(R+.35,1.9);if(t==='b')R=lerp(2.1,1.5,d);if(t==='v'||t==='m')R=Math.max(R+.1,1.6);
+  let dy,gap;if(pt==='b'){dy=lerp(4.2,4.9,d);gap=lerp(2.6,3.8,d);if(t!=='g'&&t!=='k')R=Math.max(R,2.2)}
+  else{const big=run>1&&rnd()<lerp(.10,.46,d);dy=rnd(.1,lerp(.6,1.25,d));const q=Math.max(lerp(.40,.66,d),i>4?.515+(i-5)*.0028:0)*rnd(.92,1.06);if(big){dy*=.5;gap=reach2(dy)*lerp(.50,.72,d)*rnd(.94,1.04);run=0}else{gap=reach1(dy)*q;run++}
+   if(t==='v'||pt==='v'){dy=Math.min(dy,.5);gap=Math.min(gap,lerp(3.2,4.4,d))}if(t==='m'&&pt==='m')gap=Math.min(gap,lerp(3.2,4.6,d));if(pt==='x')gap=Math.min(gap,lerp(3,4.6,d))}
+  let best=null;for(let a=0;a<14;a++){if(rnd()<.3)sgn=-sgn;const turn=sgn*rnd(4,lerp(20,36,d)),H=h+turn*Math.PI/180,D=pr+gap+R,X=x-Math.sin(H)*D,Z=z-Math.cos(H)*D;let m=99;for(let b=0;b<pos.length-1;b++)m=Math.min(m,Math.hypot(pos[b][0]-X,pos[b][1]-Z)-pos[b][2]-R);if(!best||m>best.m)best={m,turn,H,X,Z};if(m>6.5)break}
+  h=best.H;x=best.X;z=best.Z;pos.push([x,z,R]);out.push([best.turn,gap,dy,t,R]);pr=R;pt=t}
+ return out}
+const LEVELS=[...Array(35)].map((_,i)=>{const w=Math.floor(i/5),k=i%5,d=i/34,W=WORLDS[w],c=k===4&&CLASSIC[w];return{...W,name:W.names[k],world:w,hint:k===0?W.hint:'',steps:c?c.steps:make(i),spd:c?1.15:lerp(1.0,1.75,d),amp:c?2.4:lerp(2,3,d),hold:c?1:lerp(1.05,.55,d),spin:lerp(1.0,1.75,d),rise:w>4?lerp(.30,.62,(i-25)/9):0}});
+const LAVA=-13;let lavaY=LAVA,lavaT=0;
 
 /* ---------- Saved progress (this browser only) ---------- */
-let save={best:[0,0,0],coins:[0,0,0],mute:false,sens:1};
-try{const s=JSON.parse(localStorage.getItem('skyhop_v1'));if(s)save={...save,...s}}catch(e){}
+let save={v:2,open:1,best:[],coins:[],mute:false,sens:1};
+try{const s=JSON.parse(localStorage.getItem('skyhop_v1'));if(s){save={...save,...s};/* scores from when there were three levels move to where those levels are now */if(s.v!==2){save.v=2;save.open=1;const b=[],c=[];(s.best||[]).forEach((x,i)=>{b[i*5+4]=x});(s.coins||[]).forEach((x,i)=>{c[i*5+4]=x});save.best=b;save.coins=c}}}catch(e){}
+for(let i=0;i<LEVELS.length;i++){save.best[i]=+save.best[i]||0;save.coins[i]=+save.coins[i]||0}save.open=clamp(Math.floor(+save.open)||1,1,LEVELS.length);
 const store=()=>{try{localStorage.setItem('skyhop_v1',JSON.stringify(save))}catch(e){}};
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 
@@ -166,7 +201,7 @@ const lava=new T.Mesh(new T.PlaneGeometry(900,900),new T.ShaderMaterial({uniform
  gl_FragColor=vec4(mix(c,f,smoothstep(60.,300.,length(w.xz-cameraPosition.xz))),1.);\n#include <colorspace_fragment>\n}`}));lava.rotation.x=-Math.PI/2;lava.position.y=LAVA;scene.add(lava);
 
 /* shared shapes */
-const G={top:new T.CylinderGeometry(1,.95,.5,30),lip:new T.CylinderGeometry(.97,.86,.35,30),rock:new T.CylinderGeometry(.88,.12,1,12,4),coin:new T.CylinderGeometry(.34,.34,.1,18),ball:new T.IcosahedronGeometry(1,2),pole:new T.CylinderGeometry(.06,.06,3,8),disc:new T.CircleGeometry(1,24),trunk:new T.CylinderGeometry(.12,.18,1,7),ring:new T.TorusGeometry(.8,.09,8,28),spring:new T.CylinderGeometry(.82,.82,.22,28)};
+const G={top:new T.CylinderGeometry(1,.95,.5,30),lip:new T.CylinderGeometry(.97,.86,.35,30),rock:new T.CylinderGeometry(.88,.12,1,12,4),coin:new T.CylinderGeometry(.34,.34,.1,18),ball:new T.IcosahedronGeometry(1,2),pole:new T.CylinderGeometry(.06,.06,3,8),disc:new T.CircleGeometry(1,24),trunk:new T.CylinderGeometry(.12,.18,1,7),ring:new T.TorusGeometry(.8,.09,8,28),spring:new T.CylinderGeometry(.82,.82,.22,28),bar:new T.BoxGeometry(1,1,1)};
 {const p=G.rock.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>.45)continue;const a=Math.round(Math.atan2(p.getZ(i),p.getX(i))*9),k=1+.16*Math.sin(a*3.1+y*9);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}G.rock=G.rock.toNonIndexed();G.rock.computeVertexNormals();G.coin.rotateX(Math.PI/2)}
 const flagG=new T.PlaneGeometry(1.5,.9,8,1);flagG.translate(.75,0,0);
 const mat=(c,o={})=>new T.MeshLambertMaterial({color:c,...o});
@@ -195,22 +230,23 @@ function island(r,m,o={}){const g=new T.Group(),a=new T.Mesh(G.top,o.top||m.top)
 function flag(c,m){const g=new T.Group(),p=new T.Mesh(G.pole,m.white);p.position.y=1.5;p.castShadow=true;const f=new T.Mesh(flagG.clone(),new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));trash.push(f.geometry,f.material);f.position.set(.05,2.5,0);f.castShadow=true;const b=new T.Mesh(G.ball,f.material);b.scale.setScalar(.13);b.position.y=3.08;g.add(p,f,b);g.userData.f=f;return g}
 function build(i){
  if(world){scene.remove(world);trash.forEach(x=>x.dispose())}trash=[];world=new T.Group();scene.add(world);cur=i;L=LEVELS[i];plats=[];coins=[];seed=77+i*991;
- const m={top:mat(L.top),edge:mat(L.edge),rock:mat(L.rock,{flatShading:true}),white:mat(0xffffff),spring:mat(0xff5fa2,{emissive:0x7a1040,emissiveIntensity:.5}),move:mat(0x5b8cff),moveE:mat(0x3558c9),leaf:mat(L.stars?0x2f9c93:i===1?0xe8703a:0x3fae4a),wood:mat(0x7a5238),petal:mat(0xffffff),cloud:mat(L.cloud,{emissive:L.cloud,emissiveIntensity:.28})};trash.push(...Object.values(m));
+ const m={top:mat(L.top),edge:mat(L.edge),rock:mat(L.rock,{flatShading:true}),white:mat(0xffffff),spring:mat(0xff5fa2,{emissive:0x7a1040,emissiveIntensity:.5}),move:mat(0x5b8cff),moveE:mat(0x3558c9),lift:mat(0x9b6bff),liftE:mat(0x6a3fd0),ice:mat(0x9fe6ff,{emissive:0x2a7fb0,emissiveIntensity:.35}),iceE:mat(0x5fb9e0),bar:mat(0xffd23a,{emissive:0x805000,emissiveIntensity:.5}),hub:mat(0x2a3550),leaf:mat(L.leaf),wood:mat(0x7a5238),petal:mat(0xffffff),cloud:mat(L.cloud,{emissive:L.cloud,emissiveIntensity:.28})};trash.push(...Object.values(m));
  skyU.a.value.set(L.sky[0]);skyU.b.value.set(L.sky[1]);skyU.s.value.set(...L.sunDir);skyU.c.value.set(L.sun);skyU.n.value=L.stars?1:0;lavaU.f.value.set(L.fog);scene.fog.color.set(L.fog);
  hemi.color.set(L.hemi[0]);hemi.groundColor.set(L.hemi[1]);hemi.intensity=L.hemi[2];sun.color.set(L.sun);sun.intensity=L.sunI;
  let h=0,x=0,z=0,y=0,pr=3.6,n=0;const all=[[0,0,0,'n',3.6],...L.steps];
  for(const [turn,gap,dy,t,r] of all){if(n){h+=turn*Math.PI/180;const d=pr+gap+r;x-=Math.sin(h)*d;z-=Math.cos(h)*d;y+=dy}
-  const p={i:n,t,r,h,x,y,z,bx:x,by:y,bz:z,dx:0,dz:0,cr:-1,ph:n*1.7};const o={};
+  const p={i:n,t,r,h,x,y,z,bx:x,by:y,bz:z,dx:0,dy:0,dz:0,cr:-1,ph:n*1.7};const o={};
   if(t==='c'){o.top=mat(L.stars?0x46f0dc:0xd9c9a8,L.stars?{emissive:0x18b8a8,emissiveIntensity:.9}:{});o.lip=mat(L.stars?0x1f9f98:0xa08a68,L.stars?{emissive:0x0f7f78,emissiveIntensity:.7}:{});trash.push(o.top,o.lip);p.mat=o.top}
-  if(t==='m'){o.top=m.move;o.lip=m.moveE}
+  if(t==='m'){o.top=m.move;o.lip=m.moveE}if(t==='v'){o.top=m.lift;o.lip=m.liftE}if(t==='i'){o.top=m.ice;o.lip=m.iceE}
   p.g=island(r,m,o);
   if(t==='b'){const s=new T.Mesh(G.spring,m.spring);s.scale.set(r*.95,1,r*.95);s.position.y=.02;s.receiveShadow=true;p.g.add(s);p.sp=s;const q=new T.Mesh(G.ring,m.white);q.rotation.x=Math.PI/2;q.scale.set(r*.72,r*.72,.5);q.position.y=.13;p.g.add(q)}
+  if(t==='x'){const a=new T.Group(),q=new T.Mesh(G.bar,m.bar),u=new T.Mesh(G.trunk,m.hub);q.scale.set(r*1.9,.3,.3);q.position.y=.34;q.castShadow=true;u.scale.set(2.2,.62,2.2);u.position.y=.3;a.add(q,u);p.g.add(a);p.arm=a}
   if(t==='c'){for(let k=0;k<3;k++){const q=new T.Mesh(G.trunk,m.rock);q.scale.set(.35,r*.8,.35);q.rotation.set(Math.PI/2,0,k*1.1+n);q.position.set(rnd(-.4,.4),-.03,rnd(-.4,.4));p.g.add(q)}}
   if(t==='n'||t==='k'||t==='g'){const c=t==='n'?4:3;for(let k=0;k<c;k++){const a=rnd(0,TAU),d=r*rnd(.78,.9),q=new T.Mesh(G.ball,k%2?m.leaf:m.petal);const s=k%2?rnd(.22,.36):.1;q.scale.set(s,s*.8,s);q.position.set(Math.cos(a)*d,k%2?.08:.18,Math.sin(a)*d);q.castShadow=true;p.g.add(q)}}
   if(t==='k'||t==='g'){const f=flag(t==='g'?0xffc21a:0xb8c6d4,m);const a=h+(t==='g'?0:Math.PI/2);if(t==='k')f.position.set(Math.cos(h)*r*.72,0,-Math.sin(h)*r*.72);else f.scale.setScalar(1.5);f.rotation.y=h;p.g.add(f);p.f=f}
   p.g.position.set(x,y,z);world.add(p.g);plats.push(p);
-  if(n){const q=plats[n-1];if(gap>2.5&&t!=='m'&&q.t!=='m'&&q.t!=='b'&&n%2)coins.push({x:(q.x+x)/2,y:Math.max(q.y,y)+(gap>5?2.9:2.1),z:(q.z+z)/2});
-   if(t==='n'||t==='c'||t==='m')coins.push({x,y:y+.75,z,p});if(q.t==='b')for(let k=0;k<2;k++)coins.push({x:q.x,y:q.y+2.6+k*1.6,z:q.z})}
+  if(n){const q=plats[n-1];if(gap>2.5&&t!=='m'&&q.t!=='m'&&t!=='v'&&q.t!=='v'&&q.t!=='b'&&n%2)coins.push({x:(q.x+x)/2,y:Math.max(q.y,y)+(gap>5?2.9:2.1),z:(q.z+z)/2});
+   if('ncmvi'.includes(t))coins.push({x,y:y+.75,z,p});if(q.t==='b')for(let k=0;k<2;k++)coins.push({x:q.x,y:q.y+2.6+k*1.6,z:q.z})}
   pr=r;n++}
  coinM=new T.InstancedMesh(G.coin,mat(0xffc21a,{emissive:0xb87400,emissiveIntensity:.55}),coins.length);coinM.castShadow=true;coinM.frustumCulled=false;trash.push(coinM,coinM.material);world.add(coinM);
  /* scenery islands and clouds, kept clear of the route */
@@ -225,20 +261,24 @@ function build(i){
 const P={p:V(0,0,0),v:V(0,0,0),on:null,jumps:0,coy:0,buf:0,face:Math.PI,sq:0,run:0,spin:0,held:false,cut:false},I={f:0,r:0,sx:0,sy:0};
 let yaw=0,pitch=.36,look=-9,time=0,started=false,check=0,far=0,got=0,falls=0,lastY=0,wall=0;
 const camT=V(0,0,0);
-function place(k){const p=plats[k];P.p.set(p.x,p.y+(k?.6:0),p.z);P.v.set(0,0,0);P.on=null;P.jumps=0;P.coy=P.buf=0;lastY=p.y;const q=plats[Math.min(k+1,plats.length-1)];yaw=k<plats.length-1?q.h:p.h;P.face=yaw+Math.PI}
+function place(k){const p=plats[k];P.p.set(p.x,p.y+(k?.6:0),p.z);P.v.set(0,0,0);P.on=null;P.jumps=0;P.buf=0;P.coy=.4;lastY=p.y;const q=plats[Math.min(k+1,plats.length-1)];yaw=k<plats.length-1?q.h:p.h;P.face=yaw+Math.PI;lavaT=0;lavaY=lavaAt()}
+/* in the later worlds the lava climbs until you reach the next flag */
+const lavaAt=()=>L.rise?plats[check].by-10+Math.max(0,lavaT-2)*L.rise:LAVA;
 function reset(){time=0;clock=0;started=false;check=far=got=falls=0;coins.forEach(c=>c.got=0);plats.forEach(p=>{p.cr=-1;if(p.t==='k')p.f.userData.f.material.color.set(0xb8c6d4)});movePlats(0);place(0);camT.copy(P.p);pitch=.36;hud()}
 function movePlats(dt){for(const p of plats){let x=p.bx,y=p.by,z=p.bz;
-  if(p.t==='m'){const s=Math.sin(clock*1.15+p.ph)*2.4;x+=Math.cos(p.h)*s;z-=Math.sin(p.h)*s}
-  if(p.cr>=0){p.cr+=dt;if(p.cr<1)x+=Math.sin(p.cr*70)*.05;else if(p.cr<3.2)y-=Math.min(40,(p.cr-1)**2*22);else p.cr=-1}
-  p.dx=x-p.x;p.dz=z-p.z;p.x=x;p.y=y;p.z=z;p.g.position.set(x,y,z);p.g.visible=y>LAVA-4}}
+  if(p.t==='m'){const s=Math.sin(clock*L.spd+p.ph)*L.amp;x+=Math.cos(p.h)*s;z-=Math.sin(p.h)*s}
+  if(p.t==='v')y+=Math.sin(clock*L.spd+p.ph)*1.15;if(p.arm){p.th=clock*L.spin+p.ph;p.arm.rotation.y=-p.th}
+  if(p.cr>=0){p.cr+=dt*(p.cr<1?1/L.hold:1);if(p.cr<1)x+=Math.sin(p.cr*70)*.05;else if(p.cr<3.2)y-=Math.min(40,(p.cr-1)**2*22);else p.cr=-1}
+  p.dx=x-p.x;p.dy=p.t==='v'?y-p.y:0;p.dz=z-p.z;p.x=x;p.y=y;p.z=z;p.g.position.set(x,y,z);p.g.visible=y>LAVA-4}}
 function jump(v,s){P.v.y=v;P.on=null;P.coy=P.buf=0;P.sq=.28;s()}
-let msgT=0;function say(t){$('msg').textContent=t;$('msg').style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').style.opacity=0,1300)}
+let msgT=0;function say(t,h){$('msg').textContent=t;if(h){const q=document.createElement('small');q.textContent=h;$('msg').append(q)}$('msg').style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').style.opacity=0,h?4200:1300)}
 function step(dt){
  clock+=dt;movePlats(dt);
- if(P.on){P.p.x+=P.on.dx;P.p.z+=P.on.dz}
+ if(P.on){P.p.x+=P.on.dx;P.p.y+=P.on.dy;P.p.z+=P.on.dz}
+ if(L.rise&&started){lavaT+=dt;lavaY=lerp(lavaY,lavaAt(),Math.min(1,dt*3))}
  let ix=clamp(I.r+I.sx,-1,1),iz=clamp(I.f+I.sy,-1,1);const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
  if(!started&&(l>.1||P.buf>0))started=true;if(started)time+=dt;
- const s=Math.sin(yaw),c=Math.cos(yaw),tx=(-s*iz+c*ix)*8.2,tz=(-c*iz-s*ix)*8.2,a=(P.on?70:48)*dt,ex=tx-P.v.x,ez=tz-P.v.z,e=Math.hypot(ex,ez);
+ const s=Math.sin(yaw),c=Math.cos(yaw),tx=(-s*iz+c*ix)*8.2,tz=(-c*iz-s*ix)*8.2,a=(P.on?(P.on.t==='i'?15:70):48)*dt,ex=tx-P.v.x,ez=tz-P.v.z,e=Math.hypot(ex,ez);
  if(e>a){P.v.x+=ex/e*a;P.v.z+=ez/e*a}else{P.v.x=tx;P.v.z=tz}
  if(l>.1){let d=Math.atan2(tx,tz)-P.face;d=Math.atan2(Math.sin(d),Math.cos(d));P.face+=d*Math.min(1,dt*14)}
  P.coy=P.on?.13:P.coy-dt;P.buf-=dt;
@@ -248,22 +288,23 @@ function step(dt){
  const was=P.on;P.on=null;
  for(const p of plats){const d=Math.hypot(P.p.x-p.x,P.p.z-p.z);if(d>p.r+.45)continue;const top=p.y;
   if(d<p.r+.22&&P.v.y<=0&&P.p.y<=top+.02&&(oy>=top-.45||P.p.y>=top-.45)&&!(p.cr>1)){
-   P.p.y=top;const hit=P.v.y;P.v.y=0;P.on=p;P.jumps=0;lastY=top;
+   P.p.y=top;const hit=P.v.y;P.v.y=0;P.on=p;P.jumps=0;lastY=p.t==='v'?p.by:top;
    if(was!==p&&hit<-3){P.sq=-.3;if(p.t!=='b')SFX.land();burst(P.p,5,L.top,2,1,.09,.35)}
    if(p.t==='b'){P.v.y=19;P.on=null;P.cut=false;P.jumps=1;P.coy=0;P.sq=.4;p.kick=1;SFX.bounce();burst(P.p,12,0xff8fc0,4,4,.13)}
    if(p.t==='c'&&p.cr<0){p.cr=0;SFX.crack()}
+   if(p.arm&&d>.45){const c=Math.cos(p.th),s=Math.sin(p.th),X=P.p.x-p.x,Z=P.p.z-p.z,al=X*c+Z*s,pe=Z*c-X*s;if(Math.abs(pe)<.36&&Math.abs(al)<p.r){const k=al>0?1:-1;P.v.set(-s*k*9,7,c*k*9);P.on=null;P.jumps=1;P.coy=0;P.cut=false;P.sq=.3;SFX.bounce();burst(P.p,10,[0xffd23a,0xffffff],4,3,.12)}}
    if(p.i>far){far=p.i;$('bar').style.width=far/(plats.length-1)*100+'%'}
    if(p.t==='k'&&p.i>check){check=p.i;p.f.userData.f.material.color.set(0xe8431f);SFX.check();say('Checkpoint!');burst(V(p.x,p.y+2,p.z),20,[0xe8431f,0xffc21a,0xffffff],5,5)}
    if(p.t==='g'&&Math.hypot(P.p.x-p.x,P.p.z-p.z)<2.2)return win(p);
    break}
   if(P.p.y<top-.45&&P.p.y>top-1.7&&d<p.r+.3&&d>.01){const k=(p.r+.3)/d;P.p.x=p.x+(P.p.x-p.x)*k;P.p.z=p.z+(P.p.z-p.z)*k}}
  for(const o of coins)if(!o.got){const y=o.p?o.y+o.p.y-o.p.by:o.y,x=o.p?o.p.x:o.x,z=o.p?o.p.z:o.z;if((x-P.p.x)**2+(z-P.p.z)**2+(y-P.p.y-.6)**2<1.1){o.got=1;got++;SFX.coin();burst(V(x,y,z),7,0xffc21a,3,3,.09,.45)}}
- if(P.p.y<Math.max(LAVA+.2,lastY-11)){falls++;SFX.fall();burst(P.p,16,[0xff7a1a,0xffc21a],4,7,.2);place(check);plats.forEach(p=>{p.cr=-1});say('Try again!')}
+ if(P.p.y<Math.max(lavaY+.2,lastY-11)){falls++;SFX.fall();burst(P.p,16,[0xff7a1a,0xffc21a],4,7,.2);place(check);plats.forEach(p=>{p.cr=-1});say('Try again!')}
 }
 function win(p){state='done';release();SFX.win();for(let k=0;k<4;k++)burst(V(p.x,p.y+2+k*.6,p.z),30,[0xffc21a,0xe8431f,0x1fb5ad,0xffffff,0x5b8cff],8,9,.16,1.6);
- const t=Math.round(time*10)/10,b=save.best[cur],rec=!b||t<b;if(rec)save.best[cur]=t;save.coins[cur]=Math.max(save.coins[cur],got);store();cards();
- $('dTitle').textContent=got===coins.length?'Every coin!':'You made it!';$('dNote').textContent=!b?'First finish on '+L.name+'.':rec?'New best! '+(b-t).toFixed(1)+' seconds faster.':(t-b).toFixed(1)+' seconds off your best.';
- $('dTime').textContent=fmt(t);$('dBest').textContent=fmt(save.best[cur]);$('dCoins').textContent=got+'/'+coins.length;$('next').textContent=cur<2?'Next level':'Back to level 1';hud();
+ const t=Math.round(time*10)/10,b=save.best[cur],rec=!b||t<b;if(rec)save.best[cur]=t;save.coins[cur]=Math.max(save.coins[cur],got);const fresh=cur+2>save.open&&cur+1<LEVELS.length;if(fresh)save.open=cur+2;const last=cur===LEVELS.length-1;world_=Math.floor(cur/5);store();cards();
+ $('dTitle').textContent=last?'You beat Sky Hop!':got===coins.length?'Every coin!':'You made it!';$('dNote').textContent=fresh?`Level ${cur+2}, ${LEVELS[cur+1].name}, is unlocked.`:!b?'First finish on '+L.name+'.':rec?'New best! '+(b-t).toFixed(1)+' seconds faster.':(t-b).toFixed(1)+' seconds off your best.';
+ $('dTime').textContent=fmt(t);$('dBest').textContent=fmt(save.best[cur]);$('dCoins').textContent=got+'/'+coins.length;$('next').textContent=last?'Back to level 1':'Next level';hud();
  setTimeout(()=>{if(state==='done'){$('done').hidden=false;$('next').focus()}},1300)}
 function hud(){$('lvl').textContent='Level '+(cur+1);$('time').textContent=fmt(time);$('coins').textContent=got+'/'+coins.length;if(!far)$('bar').style.width=0}
 
@@ -287,7 +328,7 @@ function draw(dt){wall+=dt;
   if(state==='done'&&!calm)yaw+=dt*.5;
   want.copy(P.p);camT.x=want.x;camT.z=want.z;camT.y=lerp(camT.y,want.y,1-Math.exp(-dt*(P.v.y<-14?14:6)));
   const D=tall?10.5:8.6,cp=Math.cos(pitch);cam.position.set(camT.x+Math.sin(yaw)*D*cp,camT.y+1.3+Math.sin(pitch)*D,camT.z+Math.cos(yaw)*D*cp);cam.lookAt(camT.x,camT.y+1.3,camT.z)}
- sky.position.copy(cam.position);lava.position.x=cam.position.x;lava.position.z=cam.position.z;lavaU.t.value=wall;
+ sky.position.copy(cam.position);lava.position.x=cam.position.x;lava.position.y=state==='menu'?LAVA:lavaY;lava.position.z=cam.position.z;lavaU.t.value=wall;
  sun.position.set(P.p.x+L.sunDir[0]*45,P.p.y+L.sunDir[1]*45,P.p.z+L.sunDir[2]*45);sun.target.position.copy(P.p);
  ren.render(scene,cam)}
 let W=0,H=0;function size(){if(W===innerWidth&&H===innerHeight)return;W=innerWidth;H=innerHeight;if(!W||!H)return;ren.setSize(W,H,false);cam.aspect=W/H;cam.fov=H>W?70:60;cam.updateProjectionMatrix()}
@@ -297,15 +338,18 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)
  if(state!=='paused')draw(dt)}
 
 /* ---------- Screens ---------- */
-function cards(){$('levels').innerHTML=LEVELS.map((l,i)=>`<button id="lv${i}" aria-pressed="${i===cur}"><i style="background:${l.css}"></i><b>${i+1}. ${l.name}</b><span>${save.best[i]?'Best '+fmt(save.best[i]):'Not finished yet'}</span></button>`).join('');LEVELS.forEach((l,i)=>$('lv'+i).onclick=()=>{build(i);cards()})}
+let world_=0;
+function cards(){const w=WORLDS[world_],done=save.best.filter((b,i)=>b&&i<save.open).length;$('wname').textContent=`World ${world_+1}: ${w.name}`;$('wdone').textContent=`${done} of ${LEVELS.length} levels beaten`;$('wprev').disabled=!world_;$('wnext').disabled=world_===WORLDS.length-1;
+ $('levels').innerHTML=[0,1,2,3,4].map(k=>{const i=world_*5+k,o=i<save.open;return`<button id="lv${i}" aria-pressed="${i===cur}" ${o?'':'disabled'} aria-label="Level ${i+1}, ${LEVELS[i].name}${o?'':', locked'}"><i style="background:${w.css}"></i><b>${i+1}</b><span>${!o?'Locked':save.best[i]?fmt(save.best[i]):'New'}</span></button>`}).join('');
+ for(let k=0;k<5;k++){const i=world_*5+k;$('lv'+i).onclick=()=>{build(i);cards()}}$('pick').textContent=`Level ${cur+1}: ${LEVELS[cur].name}`}
 function show(s){state=s;$('menu').hidden=s!=='menu';$('hud').hidden=s==='menu';$('paused').hidden=s!=='paused';if(s!=='done')$('done').hidden=true;$('touch').hidden=!(touch&&s==='play');I.f=I.r=I.sx=I.sy=0;P.held=false;for(const k in keys)keys[k]=0}
 function lock(){if(!touch)try{const r=ren.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function release(){if(document.pointerLockElement)document.exitPointerLock();$('touch').hidden=true}
-function start(i){audio();if(i!==cur)build(i);else reset();acc=0;show('play');lock();say(L.name);document.activeElement&&document.activeElement.blur()}
+function start(i){if(i>=save.open)return;audio();if(i!==cur)build(i);else reset();acc=0;show('play');lock();say(L.name,L.hint);document.activeElement&&document.activeElement.blur()}
 function pause(){if(state!=='play')return;show('paused');release();$('resume').focus()}
 function resume(){audio();acc=0;show('play');lock();document.activeElement.blur()}
-function menu(){release();show('menu');reset();cards()}
-$('play').onclick=()=>start(cur);$('pauseBtn').onclick=pause;$('resume').onclick=resume;$('restart').onclick=()=>start(cur);$('again').onclick=()=>start(cur);$('next').onclick=()=>start((cur+1)%3);$('quit').onclick=$('toMenu').onclick=menu;
+function menu(){release();show('menu');world_=Math.floor(cur/5);reset();cards()}
+$('play').onclick=()=>start(cur);$('pauseBtn').onclick=pause;$('resume').onclick=resume;$('restart').onclick=()=>start(cur);$('again').onclick=()=>start(cur);$('next').onclick=()=>start((cur+1)%LEVELS.length);$('quit').onclick=$('toMenu').onclick=menu;$('wprev').onclick=()=>{world_--;cards()};$('wnext').onclick=()=>{world_++;cards()};
 const muteT=()=>$('mute').textContent='Sound: '+(save.mute?'off':'on');$('mute').onclick=()=>{save.mute=!save.mute;if(master)master.gain.value=save.mute?0:.5;muteT();store()};muteT();
 $('sens').value=save.sens;$('sens').oninput=e=>{save.sens=+e.target.value;store()};
 
@@ -328,7 +372,7 @@ const up=e=>{delete ptr[e.pointerId];if(e.pointerId===stickId){stickId=null;I.sx
 const jb=$('jump');jb.addEventListener('pointerdown',e=>{e.preventDefault();P.buf=.14;P.held=true;jb.classList.add('on')});for(const n of['pointerup','pointercancel','pointerleave'])jb.addEventListener(n,()=>{P.held=false;jb.classList.remove('on')});
 addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',()=>pause());document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend()}else if(ac)ac.resume()});
 if(touch)$('how').textContent='Left thumb moves, right thumb looks around. Tap Jump, then tap again in the air to double jump.';
-build(0);cards();$('play').textContent='Play';$('play').disabled=false;requestAnimationFrame(frame);
+cur=save.open-1;world_=Math.floor(cur/5);build(cur);cards();if(window.__skytest)window.__skytest({LEVELS,make,P,I,build,step,start,win,menu,draw,save,get plats(){return plats},get state(){return state},set state(v){state=v},get cur(){return cur},get falls(){return falls},get far(){return far},get time(){return time},get check(){return check},get lavaY(){return lavaY},set yaw(v){yaw=v},get L(){return L}});$('play').textContent='Play';$('play').disabled=false;requestAnimationFrame(frame);
 }
 }
 </script>

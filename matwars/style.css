@@ -65,3 +65,7 @@ input[type=text]{background:#0a1220;border:1px solid var(--line);padding:9px 12p
 .podv #who{display:none}.br .m em{padding-right:4px}
 .wt #strug{left:auto!important;right:max(16px,env(safe-area-inset-right));transform:none;width:min(400px,calc(100vw - 390px))!important}@media(max-width:700px){.wt #strug{right:12px;width:calc(100vw - 24px)!important}}
 .podv #lobby{background:none}.podv #logo{display:none}
+
+/* shop */
+.buy{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink2);border:2px solid var(--gold);padding:10px 14px;margin-bottom:14px}.buy b{display:block;font:400 22px/1.15 Graduate}.buy small{color:var(--dim)}.buy .b{white-space:nowrap}.buy span{font-weight:700;white-space:nowrap}.bank{font:400 26px/1 Graduate;color:var(--gold)}.skins small.pr{color:var(--gold);font-weight:700}
+@media(max-width:700px){.skins{grid-template-columns:repeat(3,minmax(0,1fr))}#nav button{padding-block:4px}}
