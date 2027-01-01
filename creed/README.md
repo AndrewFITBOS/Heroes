@@ -1,9 +1,10 @@
 # CREED
 
-A 3D open-world war game that runs in the browser. Stage 1: the lobby, one countryside map, horse riding, five guns, soldiers on both sides, Open Country and mission 1 of 35.
+A 3D open-world war game that runs in the browser. The lobby, one countryside map, horse riding, five guns, soldiers on both sides, Open Country and all 35 missions.
 
 - Skins, guns, prices and missions: `js/defs.js`
 - Mission 1 and how soldiers think: `js/game.js`
+- Missions 2 to 35: `js/missions.js`
 - Playing with friends: `js/coop.js` (the battle) and `js/net.js` (codes, parties, chat, voice)
 - The map: `js/land.js` and `js/world.js`
 
