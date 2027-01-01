@@ -23,7 +23,7 @@
     <h1>Volt<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M27 0 2 36h14L10 64l28-40H23z"/></svg>cade</h1>
     <nav>
       <button id="install" hidden>Get the app</button>
-      <button id="invite" class="solid">Invite friends</button>
+      <button id="invite" class="solid">Invite friends<i id="badge" hidden></i></button>
     </nav>
   </header>
   <main id="wall"></main>
@@ -38,10 +38,20 @@
   <h2></h2>
   <button class="solid" id="mKeep">Keep playing</button>
   <button id="mFull">Full screen</button>
-  <button id="mInvite">Invite friends to this game</button>
+  <button id="mInvite">Friends and party</button>
   <button id="mHome">All games</button>
   <p>Going to all games ends the match you are in.</p>
 </dialog>
+
+<dialog id="party" aria-labelledby="pTitle">
+  <header><h2 id="pTitle">Friends</h2><button id="pClose">Close</button></header>
+  <p id="pMsg" role="status"></p>
+  <div class="cols">
+    <section id="pParty"></section>
+    <section id="pFriends"></section>
+  </div>
+</dialog>
+<div id="cards" popover="manual" aria-live="polite"></div>
 
 <dialog id="share">
   <h2>Scan to play</h2>
@@ -60,5 +70,6 @@
 <script src="qrcode.js"></script>
 <script src="games.js"></script>
 <script src="app.js"></script>
+<script type="module" src="party.js"></script>
 </body>
 </html>

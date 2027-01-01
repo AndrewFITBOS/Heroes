@@ -25,7 +25,7 @@ function route() {
   if (g && g.out) { store.set(g.id); location.replace(g.url); return; }
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (frame) { frame.remove(); frame = null; }
-  const was = now; now = g; $('stage').hidden = !g; $('hub').hidden = !!g; document.title = g ? g.name + ' | Voltcade' : 'Voltcade';
+  const was = now; now = g; dispatchEvent(new Event('vcgame')); $('stage').hidden = !g; $('hub').hidden = !!g; document.title = g ? g.name + ' | Voltcade' : 'Voltcade';
   if (!g) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); wall(); if (was) $('g-' + was.id)?.focus({ preventScroll: true }); return; }
   store.set(g.id);
   const L = $('load'); L.className = ''; L.style.backgroundImage = `linear-gradient(#15130cb0,#15130cb0),url("${g.art}")`; L.firstElementChild.textContent = g.name;
@@ -42,20 +42,20 @@ $('tab').onclick = () => { $('menu').querySelector('h2').textContent = now.name;
 $('mFull').hidden = !document.documentElement.requestFullscreen;
 $('mKeep').onclick = () => $('menu').close();
 $('mFull').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); $('menu').close(); };
-$('mInvite').onclick = () => { $('menu').close(); invite(now); };
+$('mInvite').onclick = () => { $('menu').close(); $('party').showModal(); dispatchEvent(new Event('vcparty')); };
 $('mHome').onclick = goHome;
-$('menu').onclose = $('share').onclose = back;
+$('menu').onclose = $('share').onclose = $('party').onclose = back;
 
 /* ---------- Invite: a QR code for the app, or for one game ---------- */
 let link = base;
-function invite(g) {
-  link = base + (g ? '#' + g.id : '');
+function invite(g, code) {
+  link = base + (code ? '#join=' + code : g ? '#' + g.id : '');
   const q = qrcode(0, 'M'); q.addData(link); q.make();
   $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-  $('sWhat').textContent = 'Point a phone camera at this. It opens ' + (g ? g.name + ' in Voltcade.' : 'Voltcade with every game in it.');
+  $('sWhat').textContent = code ? 'Point a phone camera at this, or send the link. It opens Voltcade and puts them in your party.' : 'Point a phone camera at this. It opens ' + (g ? g.name + ' in Voltcade.' : 'Voltcade with every game in it.');
   $('sSend').textContent = navigator.share ? 'Send the link' : 'Copy the link'; $('share').showModal();
 }
-$('invite').onclick = () => invite(null); $('sClose').onclick = () => $('share').close();
+$('invite').onclick = () => { $('party').showModal(); dispatchEvent(new Event('vcparty')); }; $('sClose').onclick = () => $('share').close();
 $('sSend').onclick = async () => {
   try {
     if (navigator.share) await navigator.share({ title: 'Voltcade', text: 'Come play on Voltcade', url: link });
