@@ -21,6 +21,7 @@ export const TIMES={
   day:{sky:'day',tint:[1,1,1],az:.64,el:.62,sun:0xffe9cd,si:5.2,fog:0xa7b8c6,fd:.00072,env:.85,exp:.98,rain:0,wind:.8,water:0x2c4148},
   rain:{sky:'day',tint:[.62,.66,.70],az:.64,el:.9,sun:0xcdd8e0,si:1.5,fog:0x7f8a90,fd:.0020,env:1.15,exp:1.05,rain:1,wind:1.8,water:0x38444a},
   mist:{sky:'day',tint:[.92,.94,.95],az:.64,el:.35,sun:0xffe2c0,si:2.4,fog:0xb9c0c0,fd:.0052,env:.80,exp:1.0,rain:0,wind:.35,water:0x48565a},
+  war:{sky:'dawn',tint:[1.02,1.0,.88],az:.655,el:.30,sun:0xffc592,si:4.9,fog:0xb9aa92,fd:.00082,env:.95,exp:1.04,rain:0,wind:.8,water:0x3d4a52},
   dusk:{sky:'dawn',tint:[.92,.70,.62],az:.14,el:.16,sun:0xffa066,si:4.3,fog:0x9a8072,fd:.0012,env:.92,exp:1.15,rain:0,wind:.7,water:0x35404a},
   night:{sky:'day',tint:[.17,.23,.38],az:.3,el:.75,sun:0xb4c8f0,si:2.5,fog:0x24304a,fd:.0017,env:.72,exp:1.75,rain:0,wind:.5,water:0x121c28,grey:.75},
   storm:{sky:'day',tint:[.22,.26,.34],az:.3,el:.8,sun:0xb0bdd4,si:1.7,fog:0x2c3644,fd:.0026,env:.70,exp:1.6,rain:1,wind:2.2,water:0x18222b,grey:.9}};
