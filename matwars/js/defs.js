@@ -58,6 +58,12 @@ export const SKILL=[{n:'Beginner',d:'New to this. Easier opponents and a wider g
 export const sk=(lv,s)=>Math.max(.01,Math.min(.97,lv*[.55,1,1.14,1.26][s]+[0,0,.04,.10][s]));
 export const PRIZE=16,DIV=['Anyone','Beginner','Average','Advanced','Expert'];
 export const today=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-/** three tournaments a day, the same for everybody */
-export function daily(day=today()){const [y,m,dd]=day.split('-').map(Number),t=new Date(y,m-1,dd),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][t.getDay()],n=Math.round(Date.UTC(y,m-1,dd)/864e5),A=['Rookie Rumble','Mat Classic','Takedown Open','Fresh Start Open'],B=['Showdown','River City Duals','Iron Mat Open','Heartland Classic'],C=['Champions Cup','Gold Rush','Night of Champions','Grand Prix'];
-  return[{nm:wd+' '+A[n%4],div:1,sz:8,v:n%2,per:30,lv:.10},{nm:wd+' '+B[(n>>1)%4],div:2,sz:8,v:1+n%2,per:45,lv:.42},{nm:wd+' '+C[(n>>2)%4],div:4,sz:16,v:3,per:60,lv:.82},/* the big ones, open every day */{nm:'USA Open',div:4,sz:16,v:3,per:45,lv:.70},{nm:'National Championships',div:4,sz:16,v:2,per:50,lv:.79},{nm:'World Championships',div:4,sz:16,v:3,per:60,lv:.90}].map((e,i)=>({...e,id:day+'-'+i,prize:PRIZE+(n*3+i*5)%(DESIGNS.length-PRIZE)}));}
+export const dayNo=day=>{const [y,m,d]=day.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5);};
+/* the big one of the day. The USA Open comes around every third day, the others take turns on the days between */
+const BIG=[[{nm:'World Championships',v:3,per:60,lv:.90,kg:1,w:1},{nm:'The Summer Games',v:3,per:60,lv:.92,kg:1,w:1}],[{nm:'USA Open',v:3,per:45,lv:.74}],[{nm:'National Championships',v:2,per:50,lv:.80},{nm:'Grand Slam Final',v:3,per:60,lv:.86,kg:1,w:1}]];
+export const big=n=>{const L=BIG[n%3];return L[(n/3|0)%L.length];};
+/** what is coming up after today */
+export const soon=(day=today(),k=5)=>{const n=dayNo(day);return[...Array(k)].map((_,i)=>({in:i+1,nm:big(n+i+1).nm,d:i?['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][(n+i+5)%7]:'Tomorrow'}));};
+/** the tournaments you can enter: three smaller ones and the big one, new every day and the same for everybody */
+export function daily(day=today()){const n=dayNo(day),A=['Rookie Rumble','Mat Classic','Takedown Open','Fresh Start Open','First Whistle Classic','Headgear Open','Single Leg Scramble'],B=['River City Duals','Iron Mat Open','Heartland Classic','Steel Town Showdown','Lakeside Invitational','Thunder Valley Open','Mountain Top Duals','Copper State Classic','Harbor City Open'],C=['Champions Cup','Gold Rush','Night of Champions','Grand Prix','Midnight Madness','Clash in the Desert','Battle at the Bay','King of the Mat','Winter War','Neon Nights','Ten Thousand Strong'],G=big(n);
+  return[{nm:A[n%7],div:1,sz:8,v:n%2,per:30,lv:.10},{nm:B[n%9],div:2,sz:8,v:1+n%2,per:45,lv:.42},{nm:C[n%11],div:4,sz:16,v:3,per:60,lv:.82},{nm:G.nm,div:4,sz:16,v:G.v,per:G.per,lv:G.lv,big:1}].map((e,i)=>({...e,id:day+'-'+i,prize:PRIZE+(n*3+i*5)%(DESIGNS.length-PRIZE)}));}
